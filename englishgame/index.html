@@ -693,6 +693,12 @@
   </style>
 </head>
 <body>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PXJ5J8PQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
   <button id="installBtn" type="button">Install App</button>
   <header>
     <div class="header-inner">
@@ -1177,6 +1183,19 @@
     });
 
     window.addEventListener("load", updateInstallButtonVisibility);
+  window.addEventListener('beforeinstallprompt', (event) => {
+  gtag('event', 'pwa_install_prompt_shown');
+
+  event.userChoice.then((choiceResult) => {
+    gtag('event', 'pwa_install_prompt_outcome', {
+      outcome: choiceResult.outcome // 'accepted' or 'dismissed'
+    });
+  });
+});
+
+window.addEventListener('appinstalled', () => {
+  gtag('event', 'pwa_installed');
+});
   </script>
 </body>
 </html>
