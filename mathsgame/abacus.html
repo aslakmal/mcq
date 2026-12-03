@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Primary Math Abacus (4-Digit)</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --rod-color: #cbd5e1;
+      --base-color: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 15px;
+    }
+
+    .abacus-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    h2 {
+      margin: 0 0 15px 0;
+      color: #0f172a;
+      font-size: 1.4rem;
+    }
+
+    .top-controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .btn-random {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-random:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-random:active {
+      transform: scale(0.97);
+    }
+
+    input[type="number"] {
+      width: 100px;
+      padding: 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      color: #1e293b;
+    }
+
+    /* Abacus Stage */
+    .abacus-stage {
+      position: relative;
+      height: 220px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      padding: 0 10px;
+    }
+
+    .base-board {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 20px;
+      background-color: var(--base-color);
+      border-radius: 6px;
+      z-index: 1;
+    }
+
+    .spike-column {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      width: 60px;
+      height: 200px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .spike-rod {
+      position: absolute;
+      bottom: 20px;
+      width: 8px;
+      height: 175px;
+      background-color: var(--rod-color);
+      border-radius: 4px 4px 0 0;
+      z-index: 1;
+    }
+
+    .beads-holder {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      z-index: 2;
+    }
+
+    /* Bead Design */
+    .bead {
+      width: 40px;
+      height: 16px;
+      border-radius: 8px;
+      margin-bottom: 2px;
+      box-shadow: inset 0 -2px 4px rgba(0,0,0,0.25), 0 2px 4px rgba(0,0,0,0.15);
+      will-change: transform, opacity;
+    }
+
+    /* Slide Down Animation when adding 1 bead (+ button) */
+    .bead.slide-down {
+     /* animation: slideDown 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards;*/
+      animation: dropCascade 0.4s cubic-bezier(0.34, 1.25, 0.64, 1) backwards;
+    }
+
+    /* Slide Up Animation when removing 1 bead (- button) */
+    .bead.slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+    }
+
+    /* Staggered drop animation for random number & direct input */
+    .bead.staggered-drop {
+      animation: dropCascade 0.4s cubic-bezier(0.34, 1.25, 0.64, 1) backwards;
+     
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-120px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-120px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes dropCascade {
+      from {
+        transform: translateY(-160px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Controls Below Abacus */
+    .controls-grid {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 15px;
+      padding-top: 10px;
+      border-top: 2px dashed #e2e8f0;
+    }
+
+    .column-control {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 60px;
+    }
+
+    /* Color Bubbles */
+    .color-bubble {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      margin: 6px 0;
+    }
+
+    .bubble-digit {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .bubble-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    /* Step + / - Buttons */
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: white;
+      color: #334155;
+      font-size: 1.2rem;
+      font-weight: bold;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .step-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      transform: scale(1.1);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+<div class="abacus-card">
+  <h2>Primary Math Abacus (ගණක රාමුව)</h2>
+
+  <div class="top-controls">
+    <button class="btn-random" onclick="generateRandom()">🎲 Random</button>
+    <input type="number" id="numberInput" min="0" max="9999" value="3245" oninput="updateFromInput()">
+  </div>
+
+  <div class="abacus-stage">
+    <div id="spikesHolder" style="display:flex; justify-content:space-around; width:100%;"></div>
+    <div class="base-board"></div>
+  </div>
+
+  <div class="controls-grid" id="controlsHolder"></div>
+  <div  id="numtotext"></div>
+  
+</div>
+
+<script>
+  const placeValues = [
+    { name: 'Th', val: 1000, color: '#f97316' }, // Orange
+    { name: 'H',  val: 100,  color: '#eab308' }, // Yellow
+    { name: 'T',  val: 10,   color: '#22c55e' }, // Green
+    { name: 'U',  val: 1,    color: '#3b82f6' }  // Blue
+  ];
+
+  let currentDigits = [3, 2, 4, 5];
+
+  function initAbacus() {
+    const spikesHolder = document.getElementById('spikesHolder');
+    const controlsHolder = document.getElementById('controlsHolder');
+
+    spikesHolder.innerHTML = '';
+    controlsHolder.innerHTML = '';
+
+    placeValues.forEach((pv, idx) => {
+      // Create Spike/Rod
+      const col = document.createElement('div');
+      col.className = 'spike-column';
+      col.innerHTML = `
+        <div class="spike-rod"></div>
+        <div class="beads-holder" id="beads-${idx}"></div>
+      `;
+      spikesHolder.appendChild(col);
+
+      // Create Controls
+      const ctrl = document.createElement('div');
+      ctrl.className = 'column-control';
+      ctrl.innerHTML = `
+        <button class="step-btn" onclick="changeDigit(${idx}, 1)">+</button>
+        <div class="color-bubble" style="background-color: ${pv.color}">
+          <span class="bubble-digit" id="digit-${idx}">0</span>
+          <span class="bubble-label">${pv.name}</span>
+        </div>
+        <button class="step-btn" onclick="changeDigit(${idx}, -1)">−</button>
+      `;
+      controlsHolder.appendChild(ctrl);
+    });
+
+    // Initial render with cascade animation
+    animateFullAbacus();
+  }
+
+  function createBeadElement(colIdx) {
+    const bead = document.createElement('div');
+    bead.className = 'bead';
+    bead.style.backgroundColor = placeValues[colIdx].color;
+    return bead;
+  }
+
+  // Animate whole abacus (Random or Manual Input)
+  function animateFullAbacus() {
+    currentDigits.forEach((count, colIdx) => {
+      const beadsHolder = document.getElementById(`beads-${colIdx}`);
+      const digitEl = document.getElementById(`digit-${colIdx}`);
+      
+      beadsHolder.innerHTML = '';
+      digitEl.innerText = count;
+
+      for (let i = 0; i < count; i++) {
+        const bead = createBeadElement(colIdx);
+        bead.classList.add('slide-down');
+        
+        // Stagger animation delay: higher beads and rightmost rods drop sequentially
+        const delay = (colIdx * 0.08) + (i * 0.05);
+        bead.style.animationDelay = `${delay}s`;
+        
+        beadsHolder.appendChild(bead);
+      }
+    });
+
+    syncInput();
+  }
+
+  // Handle + and - step button changes
+  function changeDigit(colIdx, delta) {
+    const newCount = currentDigits[colIdx] + delta;
+    
+    if (newCount >= 0 && newCount <= 9) {
+      currentDigits[colIdx] = newCount;
+      document.getElementById(`digit-${colIdx}`).innerText = newCount;
+
+      const beadsHolder = document.getElementById(`beads-${colIdx}`);
+
+      if (delta > 0) {
+        // Add single bead with slide-down animation
+        const bead = createBeadElement(colIdx);
+        bead.classList.add('slide-down');
+        beadsHolder.appendChild(bead);
+      } else {
+        // Remove top bead with slide-up animation
+        const beads = beadsHolder.children;
+        if (beads.length > 0) {
+          const topBead = beads[beads.length - 1];
+          topBead.classList.remove('slide-down');
+          topBead.classList.add('slide-up');
+          setTimeout(() => {
+            if (topBead.parentNode) {
+              topBead.remove();
+            }
+          }, 0);
+        }
+      }
+
+      syncInput();
+    }
+  }
+
+  function syncInput() {
+    const total = currentDigits.reduce((acc, digit, idx) => acc + digit * placeValues[idx].val, 0);
+    document.getElementById('numberInput').value = total.toString().padStart(4, '0');
+    console.log(currentDigits)
+    document.getElementById("numtotext").innerHTML=numberToSinhalaWords(total.toString().padStart(4, '0'));
+  }
+
+  function generateRandom() {
+    const randomVal = Math.floor(1000 + Math.random() * 9000);
+    currentDigits = randomVal.toString().split('').map(Number);
+    animateFullAbacus();
+  }
+
+  function updateFromInput() {
+    let inputVal = parseInt(document.getElementById('numberInput').value) || 0;
+    inputVal = Math.max(0, Math.min(9999, inputVal));
+    currentDigits = inputVal.toString().padStart(4, '0').split('').map(Number);
+    animateFullAbacus();
+    
+  }
+
+  initAbacus();
+
+  function numberToText(num) {
+  if (num === 0) return "Zero";
+
+  const units = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+  const teens = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+  const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+  let words = [];
+
+  // Thousands Place (1000 - 9000)
+  const thousands = Math.floor(num / 1000);
+  if (thousands > 0) {
+    words.push(units[thousands] + " Thousand");
+  }
+
+  // Hundreds Place (100 - 900)
+  const hundreds = Math.floor((num % 1000) / 100);
+  if (hundreds > 0) {
+    words.push(units[hundreds] + " Hundred");
+  }
+
+  // Tens and Units Place (0 - 99)
+  const remainder = num % 100;
+  if (remainder > 0) {
+    // Add "and" for natural reading (e.g., Three Thousand Two Hundred and Forty Five)
+    if (words.length > 0) {
+      words.push("and");
+    }
+
+    if (remainder < 10) {
+      words.push(units[remainder]);
+    } else if (remainder < 20) {
+      words.push(teens[remainder - 10]);
+    } else {
+      const tenDigit = Math.floor(remainder / 10);
+      const unitDigit = remainder % 10;
+      if (unitDigit > 0) {
+        words.push(tens[tenDigit] + " " + units[unitDigit]);
+      } else {
+        words.push(tens[tenDigit]);
+      }
+    }
+  }
+
+  return words.join(" ");
+}
+function numberToSinhalaWords(num) {
+  if (num === 0) return "බින්දුව";
+  if (num < 0) return "සෘණ " + numberToSinhalaWords(Math.abs(num));
+
+  // 1-9 තනිව හෝ අගයට යෙදෙන විට
+  const unitsExact = ["", "එක", "දෙක", "තුන", "හතර", "පහ", "හය", "හත", "අට", "නමය"];
+
+  // 10, 20, 30... තනිව හෝ අගයට යෙදෙන විට
+  const tensExact = [
+    "", "දහය", "විස්ස", "තිහ", "හතළිහ", "පනහ", 
+    "හැට", "හැත්තෑව", "අසූව", "අනූව"
+  ];
+
+  // 21-29, 31-39... සඳහා දසස් ස්ථානයේ මුලට යෙදෙන කොටස (Prefixes)
+  const tensPrefix = [
+    "", "දහ ", "විසි ", "තිස් ", "හතළිස් ", "පනස් ", 
+    "හැට ", "හැත්තෑ ", "අසූ ", "අනූ "
+  ];
+
+  // 11–19 සුවිශේෂී වචන
+  const teens = [
+    "දහය", "එකොළහ", "දොළහ", "දහතුන", "දාහතර", 
+    "පහළොව", "දාසය", "දාහත", "දහඅට", "දහනවය"
+  ];
+
+  // 100-900 සංඛ්‍යාවකින් අවසන් වන විට (Exact Endings)
+  const hundredExact = [
+    "", "සීය", "දෙසීය", "තුන්සීය", "හාරසීය", "පන්සීය", "හයසීය", "හත්සීය", "අටසීය", "නමසීය"
+  ];
+
+  // 100-900 සංඛ්‍යාවකට පසුව තවත් අගයක් ඇති විට (Prefixes)
+  const hundredPrefixes = [
+    "", "එකසිය", "දෙසිය", "තුන්සිය", "හාරසිය", "පන්සිය", "හයසිය", "හත්සිය", "අටසිය", "නමසිය"
+  ];
+
+  // 1,000 - 9,000 සඳහා
+  const thousandPrefixes = [
+    "", "එක්දහස්", "දෙදහස්", "තුන්දහස්", "හාරදහස්", "පන්දහස්", "හයදහස්", "හත්දහස්", "අටදහස්", "නමදහස්"
+  ];
+
+  // 1-99 දක්වා පරිවර්තනය
+  function parseBelowHundred(n) {
+    if (n === 0) return "";
+    if (n < 10) return unitsExact[n];
+    if (n >= 10 && n < 20) return teens[n - 10];
+
+    const tenDigit = Math.floor(n / 10);
+    const unitDigit = n % 10;
+
+    if (unitDigit === 0) {
+      return tensExact[tenDigit];
+    }
+    return tensPrefix[tenDigit] + unitsExact[unitDigit];
+  }
+
+  // 1-999 දක්වා පරිවර්තනය
+  function parseBelowThousand(n) {
+    if (n === 0) return "";
+
+    const hundredDigit = Math.floor(n / 100);
+    const remainder = n % 100;
+
+    let result = "";
+    if (hundredDigit > 0) {
+      if (remainder === 0) {
+        // අගයට විතරක් 100 යෙදෙන විට (උදා: 2500 -> පන්සීය)
+        result = hundredExact[hundredDigit];
+      } else {
+        // ඉදිරියට තව අගයක් ඇති විට (උදා: 2525 -> පන්සිය ...)
+        result = hundredPrefixes[hundredDigit] + " ";
+      }
+    }
+
+    if (remainder > 0) {
+      result += parseBelowHundred(remainder);
+    }
+
+    return result.trim();
+  }
+
+  let words = "";
+  let remainder = num;
+
+  // බිලියන සහ මිලියන
+  const largeScales = [
+    { value: 1e9, word: "බිලියන" },
+    { value: 1e6, word: "මිලියන" }
+  ];
+
+  for (const scale of largeScales) {
+    if (remainder >= scale.value) {
+      const count = Math.floor(remainder / scale.value);
+      remainder %= scale.value;
+      words += parseBelowThousand(count) + " " + scale.word + " ";
+    }
+  }
+
+  // දහස් ස්ථානය හසුරුවමු
+  if (remainder >= 1000) {
+    const thousandCount = Math.floor(remainder / 1000);
+    remainder %= 1000;
+
+    if (thousandCount === 1 && remainder === 0) {
+      words += "දහස";
+    } else if (thousandCount < 10) {
+      words += thousandPrefixes[thousandCount] + " ";
+    } else {
+      words += parseBelowThousand(thousandCount) + " දහස්. ";
+    }
+  }
+
+  if (remainder > 0) {
+    words += parseBelowThousand(remainder);
+  }
+
+  return words.trim();
+}
+
+
+
+</script>
+
+</body>
+</html>
