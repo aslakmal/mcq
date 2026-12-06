@@ -5231,7 +5231,7 @@ const vocabularyData = [
 		phonetic: "ඉට් විල් රේන් දිස් ආෆ්ටර්නූන්.",
 		speechText: "It will rain this afternoon.",
 		rule: "It + will + base verb + future time",
-		exp: "කාලගුණය ගැන ඉස්සරහට වෙයි කියලා හිතෙන දෙයක් කියද්දි 'It will rain' එනවා.",
+		exp: "ඉස්සරහට වෙයි කියලා හිතෙන දෙයක් කියද්දි 'It will' එනවා.",
 		emoji: "🌦️",
 		options: "It will rains this afternoon.,It will rained this afternoon.,It is will rain this afternoon."
 	},
@@ -7285,7 +7285,7 @@ const vocabularyData = [
 		category: "reported_speech",
 		categoryName: "Reported Speech වාක්‍ය",
 		english: "I said that I was feeling well.",
-		sinhala: "මම කිව්වා මට හොඳින් දැනෙනවා කියලා.",
+		sinhala: "මම කිව්වා මට සනීපයක් දැනෙනවා කියලා.",
 		phonetic: "අයි සෙඩ් දැට් අයි වොස් ෆීලින්ග් වෙල්.",
 		speechText: "I said that I was feeling well.",
 		rule: "I + said (that) + I + was + verb-ing",
