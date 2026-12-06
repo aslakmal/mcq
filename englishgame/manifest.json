@@ -1,7 +1,7 @@
 {
   "name": "English digibook",
   "short_name": "English digibook",
-  "start_url": "./?utm_source=homescreen&utm_medium=pwa",
+  "start_url": "./pro.html?utm_source=homescreen&utm_medium=pwa",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
