@@ -3297,7 +3297,7 @@ const vocabularyData = [
     english: "Why?",
     phonetic: "වයි?",
     speechText: "Why?",
-    emoji: "🤔"
+    emoji: "🤨"
   },
   {
     id: 384,
@@ -3307,7 +3307,7 @@ const vocabularyData = [
     english: "How?",
     phonetic: "හව්?",
     speechText: "How?",
-    emoji: "🛠️"
+    emoji: "🧐"
   },
   {
     id: 385,
@@ -3337,7 +3337,7 @@ const vocabularyData = [
     english: "Which",
     phonetic: "විච්",
     speechText: "Which",
-    emoji: "👉"
+    emoji: "🤔"
   },
   {
     id: 388,
@@ -3993,7 +3993,7 @@ const vocabularyData = [
     phonetic: "ෂී ඊස් අ ටීචර්.",
     speechText: "She is a teacher.",
     rule: "She + is + singular noun",
-    exp: "තනි කෙනෙක් (She) ගැන කියද්දි 'is' එනවා. 'are' දාන්නේ ගොඩක් අයට මතක තියාගන්න!",
+    exp: "තනි කෙනෙක් (She) ගැන කියද්දි 'is' එනවා.'are' දාන්නේ ගොඩ දෙනෙක්නම්. ඒ කියන්නෙ බහු වචන නම්!",
     emoji: "👩‍🏫",
     options: "She are a teacher.|She am a teacher.|She is teacher."
   },
@@ -4539,7 +4539,7 @@ const vocabularyData = [
     phonetic: "අයි වේක් අප් අර්ලි.",
     speechText: "I wake up early.",
     rule: "I + base verb + adverb",
-    exp: "පුරුද්දක් විදියට හැමදාම කරන වැඩක් කියද්දි 'I' එක්ක verb එකට 's' දාන්න එපා. 'wake up' කෙලින්ම එනවා.",
+    exp: "පුරුද්දක් විදියට හැමදාම කරන වැඩක් (Simple Present) කියද්දි 'I' එක්ක verb එකට 's' දාන්න එපා. 'wake up' කෙලින්ම එනවා.",
     emoji: "⏰",
     options: "I wakes up early.|I am wake up early.|I waking up early."
   },
@@ -4652,7 +4652,7 @@ const vocabularyData = [
     speechText: "Birds fly south in winter.",
     rule: "Plural subject + base verb + direction + season",
     exp: "කුරුල්ලෝ ගොඩක් (Birds) ඉන්න නිසා 'fly' විදියට එනවා. තනි කුරුල්ලෙක් නම් තමයි 'flies' එන්නේ.",
-    emoji: "🦢",
+    emoji: "🕊️",
     options: "Birds flies south in winter.|Birds are fly south in winter.|Birds flying south in winter."
   },
   {
