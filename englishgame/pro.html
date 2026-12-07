@@ -347,7 +347,7 @@
     }
 
     .level-btn {
-      border: 2px solid transparent;
+      border: none;
       border-radius: var(--radius-md);
       padding: 16px 20px;
       font-family: inherit;
@@ -825,7 +825,7 @@
     // ==========================================
     // 5. LESSONS TAB LOGIC
     // ==========================================
-    let currentCategory = 'all';
+    let currentCategory = 'meetings';
 
     function renderCategories() {
       const bar = document.getElementById('category-bar');
@@ -931,7 +931,14 @@
     .filter(Boolean)
     .slice(0, 3);
 }
-
+function shuffleArray(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 function startQuiz(level, seconds) {
   timePerQuestion = seconds;
   score = 0;
@@ -949,7 +956,7 @@ function startQuiz(level, seconds) {
   });
 
   const selected = shuffleArray(validItems).slice(0, 10);
-
+console.log(selected)
   quizQuestions = selected.map(correctItem => {
     const customDistractors = parseCustomOptions(correctItem.options);
     let distractors;
