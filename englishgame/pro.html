@@ -428,15 +428,15 @@
     }
 
     .question-card {
-      background: #f0f9ff;
-      border: 2px solid #bae6fd;
+      background: linear-gradient(45deg, #9c32af, #272eff);
+      border: none;
       border-radius: var(--radius-md);
       padding: 20px 16px;
       margin-bottom: 18px;
     }
 
     .q-emoji {
-      font-size: 3rem;
+      font-size: 6rem;
       display: block;
       margin-bottom: 6px;
     }
@@ -444,7 +444,7 @@
     .q-prompt {
       font-size: 1.35rem;
       font-weight: 800;
-      color: var(--text-main);
+      color: #fff;
     }
 
     .q-sub-hint {
@@ -460,7 +460,7 @@
     }
 
     .opt-btn {
-      border: 2px solid #cbd5e1;
+      border: none;
       background: #ffffff;
       border-radius: var(--radius-md);
       padding: 14px 16px;
@@ -471,6 +471,7 @@
       text-align: left;
       transition: all 0.2s;
       font-family: inherit;
+      box-shadow: -3px 3px 4px 0px #0000000d;
     }
 
     .opt-btn:hover:not(:disabled) {
@@ -498,13 +499,13 @@
     }
 
     .opt-btn.correct {
-      background: var(--success-bg);
-      border-color: var(--success);
-      animation: gentleBounce 0.45s ease;
+      background: linear-gradient(45deg, #009688, #3ad941);
+    animation: gentleBounce 0.45s ease;
+    color: #fff !important;
     }
 
     .opt-btn.correct .opt-english {
-      color: #14532d;
+      color: #fff;
     }
 
     .opt-btn.wrong {
@@ -513,7 +514,7 @@
     }
 
     .opt-btn.wrong .opt-english {
-      color: #881337;
+      color: #F44336;
     }
 
     @keyframes gentleBounce {
@@ -569,8 +570,8 @@
     }
 
     .feedback-banner.fb-oops {
-    background: #fdfdfd;
-    color: #5a5a5a;
+      background: linear-gradient(45deg, rgb(15 23 42 / 46%), #a6a6a6);
+    color: #f2f2f2;
     }
 
     .fb-emoji {
@@ -925,7 +926,7 @@
   }
 
   return rawOptions
-    .split(',')
+    .split('|')
     .map(opt => opt.trim())
     .filter(Boolean)
     .slice(0, 3);
@@ -984,7 +985,7 @@ function startQuiz(level, seconds) {
       questionAnswered = false;
       const current = quizQuestions[currentQIndex];
       const qItem = current.question;
-console.log(current)
+
       document.getElementById('q-counter').textContent = `ප්‍රශ්නය ${currentQIndex + 1} / ${quizQuestions.length}`;
 
       document.getElementById('q-emoji').textContent = qItem.emoji;
@@ -1058,7 +1059,7 @@ console.log(current)
       if (selectedOpt.id === correctOpt.id) {
         score++;
         clickedBtn.classList.add('correct');
-        showFeedbackModal('fb-good', '🥳', `හරිම දක්ෂයි! ${correctOpt.sinhala} කියන්නේ ${correctOpt.english} කියලා`);
+        showFeedbackModal('fb-good', '🥳', `හරිම දක්ෂයි! ${correctOpt.sinhala} කියන්නේ ${correctOpt.english} කියලා <br>${correctOpt.exp||''}`);
         speakenglish(correctOpt.speechText);
       } else {
         clickedBtn.classList.add('wrong');
@@ -1067,7 +1068,7 @@ console.log(current)
             b.classList.add('correct');
           }
         });
-        console.log(correctOpt)
+      
         showFeedbackModal('fb-oops', '😢', `අයියෝ! ${correctOpt.sinhala} කියන්නේ ${correctOpt.english}(${correctOpt.phonetic}) කියලා <br>${correctOpt.exp||''}`);
         speakenglish(correctOpt.speechText);
       }
