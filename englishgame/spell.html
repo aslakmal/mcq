@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Word Magic - Spelling Adventure</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Sinhala:wght@600;700&display=swap');
+
+  :root {
+    --primary: #FF6B6B;
+    --secondary: #4ECDC4;
+    --accent: #FFE66D;
+    --bronze-bg: #F2D7B6;
+    --bronze-border: #A0642A;
+    --bronze-text: #5C3310;
+    --dark: #2F2E41;
+    --light: #F7FFF7;
+    --purple: #6C63FF;
+    --green: #2ECC71;
+    --red: #FF4757;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Fredoka', 'Noto Sans Sinhala', sans-serif;
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    color: var(--dark);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 14px 10px 24px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  body.kb-active {
+    padding-bottom: 265px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 650px;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 30px;
+    padding: 22px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+    border: 5px solid #fff;
+    text-align: center;
+    position: relative;
+    margin: auto 0;
+    transition: all 0.3s ease;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Headings & Buttons */
+  h1 {
+    font-size: 2.3rem;
+    color: var(--purple);
+    text-shadow: 2px 2px 0px var(--accent);
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    color: var(--dark);
+    margin-bottom: 15px;
+  }
+
+  .btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    font-size: 1.2rem;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c94a4a;
+    transition: transform 0.1s, box-shadow 0.1s;
+    margin: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #c94a4a;
+  }
+
+  .btn-secondary {
+    background: var(--secondary);
+    box-shadow: 0 6px 0 #369e97;
+  }
+  .btn-secondary:active { box-shadow: 0 2px 0 #369e97; }
+
+  .btn-purple {
+    background: var(--purple);
+    box-shadow: 0 6px 0 #4b44b8;
+  }
+  .btn-purple:active { box-shadow: 0 2px 0 #4b44b8; }
+
+  /* Star Badges (Brown Star for Level 1, Gold Star for Level 2) */
+  .star-icon {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.18em;
+  }
+
+  .badge-lvl1 {
+    background: var(--bronze-bg);
+    color: var(--bronze-text);
+    border: 2px solid var(--bronze-border);
+    box-shadow: 0 3px 0 var(--bronze-border);
+  }
+
+  .badge-lvl2 {
+    background: var(--accent);
+    color: var(--dark);
+    border: 2px solid #d9be3b;
+    box-shadow: 0 3px 0 #d9be3b;
+  }
+
+  /* Login & Profiles */
+  .profiles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 5px;
+  }
+
+  .profile-card {
+    background: #fff;
+    border: 3px solid #eee;
+    border-radius: 20px;
+    padding: 12px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .profile-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--secondary);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+  }
+
+  .profile-avatar {
+    font-size: 2.8rem;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .profile-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 6px;
+  }
+
+  .profile-scores {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .mini-badge {
+    padding: 3px 9px;
+    border-radius: 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .delete-user {
+    position: absolute;
+    top: 5px;
+    right: 8px;
+    font-size: 0.9rem;
+    color: #ccc;
+    cursor: pointer;
+  }
+  .delete-user:hover { color: var(--red); }
+
+  /* Create User Form */
+  .input-box {
+    width: 80%;
+    padding: 12px 20px;
+    font-size: 1.2rem;
+    font-family: 'Fredoka', sans-serif;
+    border: 3px solid var(--secondary);
+    border-radius: 25px;
+    outline: none;
+    text-align: center;
+    margin-bottom: 15px;
+  }
+
+  .avatar-picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .avatar-opt {
+    font-size: 2.2rem;
+    padding: 8px;
+    border-radius: 15px;
+    border: 3px solid transparent;
+    cursor: pointer;
+    background: #f4f4f9;
+    transition: 0.2s;
+  }
+
+  .avatar-opt.selected {
+    border-color: var(--primary);
+    background: #ffe8e8;
+    transform: scale(1.15);
+  }
+
+  /* Level Selector */
+  .level-switcher {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .level-btn {
+    border: 3px solid var(--purple);
+    background: #fff;
+    color: var(--purple);
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 0.98rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .level-btn.active {
+    background: var(--purple);
+    color: #fff;
+    box-shadow: 0 4px 0 #4b44b8;
+  }
+
+  /* Game Header */
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #f0f4f8;
+    padding: 10px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .player-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .scores-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .score-badge {
+    padding: 5px 12px;
+    border-radius: 18px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.2s;
+  }
+
+  .score-pop {
+    animation: pop 0.3s ease;
+  }
+
+  @keyframes pop {
+    50% { transform: scale(1.3); }
+  }
+
+  /* Flashcard Area */
+  .flashcard {
+    background: #fff;
+    border: 4px dashed var(--purple);
+    border-radius: 25px;
+    padding: 18px;
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 14px;
+  }
+
+  .word-emoji {
+    font-size: 4rem;
+    margin-bottom: 5px;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .sinhala-word {
+    font-family: 'Noto Sans Sinhala', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin: 5px 0;
+  }
+
+  .english-peek {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 3px;
+    margin-top: 5px;
+    transition: opacity 0.3s;
+  }
+
+  .timer-bar-wrap {
+    width: 80%;
+    height: 10px;
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--primary);
+    transition: width 0.1s linear;
+  }
+
+  .sound-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--secondary);
+    border: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #369e97;
+  }
+  .sound-btn:active { transform: translateY(3px); box-shadow: none; }
+
+  /* Letter Slots */
+  .slots-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0;
+    min-height: 50px;
+  }
+
+  .slot {
+    width: 40px;
+    height: 48px;
+    border-bottom: 5px solid var(--purple);
+    background: #f8f9fa;
+    border-radius: 10px 10px 4px 4px;
+    font-size: 1.7rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    color: var(--dark);
+    transition: all 0.2s;
+  }
+
+  .slot.space {
+    border-bottom: none;
+    background: transparent;
+    width: 20px;
+  }
+
+  .slot.active-slot {
+    border-bottom-color: var(--primary);
+    background: #fff3cd;
+    transform: scale(1.08);
+  }
+
+  .slot.filled {
+    background: #d4edda;
+    border-bottom-color: var(--green);
+    color: #155724;
+  }
+
+  .slot.hint-shown {
+    background: #ffe3e6;
+    border-bottom-color: var(--red);
+    color: var(--red);
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-6px); }
+  }
+
+  .feedback-msg {
+    height: 38px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  /* Slide-up Custom Keyboard */
+  .keyboard-drawer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #2F2E41;
+    padding: 14px 8px 20px;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
+    transform: translateY(105%);
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(0);
+    z-index: 100;
+  }
+
+  .keyboard-drawer.open {
+    transform: translateY(0);
+  }
+
+  .kb-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .key {
+    background: #fff;
+    color: var(--dark);
+    border: none;
+    border-radius: 12px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    height: 48px;
+    min-width: 32px;
+    flex: 1;
+    max-width: 46px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #b8b8c7;
+    transition: transform 0.08s, background 0.15s;
+  }
+
+  .key:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #b8b8c7;
+  }
+
+  .key.key-wrong {
+    background: var(--red);
+    color: #fff;
+  }
+
+  .key.key-right {
+    background: var(--green);
+    color: #fff;
+  }
+
+  .key-space {
+    max-width: 180px;
+    font-size: 1rem;
+    background: var(--accent);
+    box-shadow: 0 4px 0 #c7b038;
+  }
+
+  /* Confetti Canvas */
+  #confetti {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 200;
+  }
+
+  .switch-btn {
+    background: none;
+    border: 2px solid #ccc;
+    border-radius: 15px;
+    padding: 4px 10px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: #666;
+  }
+  .switch-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* Mobile Responsive Adjustments */
+  @media (max-width: 600px) {
+    .container {
+      padding: 14px;
+      border-radius: 22px;
+      border-width: 3px;
+    }
+    .flashcard {
+      min-height: 145px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .word-emoji { font-size: 2.8rem; }
+    .sinhala-word { font-size: 1.35rem; }
+    .english-peek { font-size: 1.6rem; }
+    .slots-container {
+      margin: 8px 0;
+      min-height: 42px;
+      gap: 5px;
+    }
+    .slot {
+      width: 32px;
+      height: 40px;
+      font-size: 1.35rem;
+    }
+    .keyboard-drawer { padding: 10px 5px 14px; }
+    .kb-row { gap: 4px; margin-bottom: 6px; }
+    .key {
+      height: 40px;
+      min-width: 24px;
+      font-size: 1.05rem;
+      border-radius: 9px;
+    }
+    .key-space {
+      height: 36px;
+      max-width: 140px;
+    }
+  }
+</style>
+</head>
+<body class="kb-active">
+
+<canvas id="confetti"></canvas>
+
+<div class="container">
+  <!-- SCREEN 1: PROFILE SELECT -->
+  <div id="screen-profiles" class="screen active">
+    <h1>✨ Word Magic ✨</h1>
+    <p>Choose your player profile to start!</p>
+    <div id="profiles-list" class="profiles-grid"></div>
+    <button class="btn btn-purple" onclick="showCreateScreen()">➕ New Player</button>
+  </div>
+
+  <!-- SCREEN 2: CREATE PROFILE -->
+  <div id="screen-create" class="screen">
+    <h2>Create Your Hero!</h2>
+    <input type="text" id="player-name-input" class="input-box" placeholder="Enter your name..." maxlength="12" autocomplete="off">
+    <p style="margin-bottom: 10px; font-weight: 600;">Pick an Avatar:</p>
+    <div id="avatar-picker" class="avatar-picker"></div>
+    <div>
+      <button class="btn btn-secondary" onclick="showProfilesScreen()">Back</button>
+      <button class="btn" onclick="createProfile()">Let's Play! 🚀</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: GAMEPLAY -->
+  <div id="screen-game" class="screen">
+    <div class="game-header">
+      <div class="player-badge">
+        <span id="hud-avatar" style="font-size: 1.8rem;">🦁</span>
+        <span id="hud-name">Player</span>
+        <button class="switch-btn" onclick="exitToProfiles()">Switch</button>
+      </div>
+      <div class="scores-group">
+        <div id="hud-score-1" class="score-badge badge-lvl1" title="Level 1 Score">
+          <svg class="star-icon" viewBox="0 0 24 24"><path fill="#A0642A" stroke="#5C3310" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span id="score-val-1">0</span>
+        </div>
+        <div id="hud-score-2" class="score-badge badge-lvl2" title="Level 2 Score">
+          <svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span id="score-val-2">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="level-switcher">
+      <button id="lvl-btn-1" class="level-btn active" onclick="setLevel(1)">
+        <svg class="star-icon" viewBox="0 0 24 24"><path fill="#A0642A" stroke="#5C3310" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Level 1: 2s Peek
+      </button>
+      <button id="lvl-btn-2" class="level-btn" onclick="setLevel(2)">
+        <svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Level 2: Sinhala Only
+      </button>
+    </div>
+
+    <div class="flashcard">
+      <button class="sound-btn" onclick="speakCurrentWord()" title="Listen Again">🔊</button>
+      <div id="card-emoji" class="word-emoji">🏫</div>
+      <div id="card-sinhala" class="sinhala-word">පාසල / ඉස්කෝලය</div>
+      <div id="card-english" class="english-peek">school</div>
+      <div id="timer-wrap" class="timer-bar-wrap">
+        <div id="timer-bar" class="timer-bar"></div>
+      </div>
+    </div>
+
+    <div id="feedback-msg" class="feedback-msg">Memorize the spelling! 👀</div>
+    <div id="slots-container" class="slots-container"></div>
+  </div>
+</div>
+
+<!-- SLIDE-UP KEYBOARD -->
+<div id="keyboard-drawer" class="keyboard-drawer">
+  <div class="kb-row" id="kb-row-1"></div>
+  <div class="kb-row" id="kb-row-2"></div>
+  <div class="kb-row" id="kb-row-3"></div>
+  <div class="kb-row" id="kb-row-4"></div>
+</div>
+<script src="grade41.js"></script>
+<script>
+  
+
+  // Filter out any item that has the "exp" key
+  const validWords = data.filter(item => !Object.prototype.hasOwnProperty.call(item, 'exp'));
+
+  // SVG Star Icons
+  const BROWN_STAR_SVG = `<svg class="star-icon" viewBox="0 0 24 24"><path fill="#A0642A" stroke="#5C3310" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+  const GOLD_STAR_SVG = `<svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+
+  // ==========================================
+  // 2. SOUND EFFECTS (Web Audio API & Speech)
+  // ==========================================
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(freq, type, duration) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function sfxCorrect() {
+    playTone(587.33, 'sine', 0.12);
+    setTimeout(() => playTone(880, 'sine', 0.2), 80);
+  }
+
+  function sfxWrong() {
+    playTone(180, 'sawtooth', 0.25);
+  }
+
+  function sfxWin() {
+    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+      setTimeout(() => playTone(freq, 'triangle', 0.25), i * 100);
+    });
+  }
+
+  function speakEnglish(text) {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.85;
+      utter.pitch = 1.1;
+      window.speechSynthesis.speak(utter);
+    }
+  }
+
+  // ==========================================
+  // 3. MULTI-USER PROFILE MANAGEMENT
+  // ==========================================
+  const AVATARS = ['🦁', '🦄', '🐼', '🦊', '🐸', '🐯', '🐙', '🦖', '🦋', '🚀'];
+  let users = (JSON.parse(localStorage.getItem('wordMagicUsers')) || []).map(u => ({
+    name: u.name,
+    avatar: u.avatar,
+    score1: typeof u.score1 === 'number' ? u.score1 : (u.score || 0),
+    score2: typeof u.score2 === 'number' ? u.score2 : 0
+  }));
+  let currentUser = null;
+  let selectedAvatar = AVATARS[0];
+
+  function saveUsers() {
+    localStorage.setItem('wordMagicUsers', JSON.stringify(users));
+  }
+
+  function switchScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+  }
+
+  function showProfilesScreen() {
+    toggleKeyboard(false);
+    const list = document.getElementById('profiles-list');
+    list.innerHTML = '';
+
+    if (users.length === 0) {
+      list.innerHTML = '<p style="grid-column: 1/-1; color:#888;">No players yet. Click "New Player" below!</p>';
+    } else {
+      users.forEach((u, index) => {
+        const card = document.createElement('div');
+        card.className = 'profile-card';
+        card.innerHTML = `
+          <span class="delete-user" title="Remove" onclick="deleteUser(event, ${index})">✖</span>
+          <span class="profile-avatar">${u.avatar}</span>
+          <div class="profile-name">${u.name}</div>
+          <div class="profile-scores">
+            <span class="mini-badge badge-lvl1" title="Level 1">${BROWN_STAR_SVG} ${u.score1}</span>
+            <span class="mini-badge badge-lvl2" title="Level 2">${GOLD_STAR_SVG} ${u.score2}</span>
+          </div>
+        `;
+        card.onclick = () => startGameForUser(index);
+        list.appendChild(card);
+      });
+    }
+    switchScreen('screen-profiles');
+  }
+
+  function deleteUser(e, index) {
+  e.stopPropagation();
+  const userName = users[index]?.name || 'this player';
+  if (!confirm(`Are you sure you want to delete "${userName}"?`)) {
+    return;
+  }
+  users.splice(index, 1);
+  saveUsers();
+  showProfilesScreen();
+}
+
+  function showCreateScreen() {
+    document.getElementById('player-name-input').value = '';
+    selectedAvatar = AVATARS[0];
+    const picker = document.getElementById('avatar-picker');
+    picker.innerHTML = '';
+    AVATARS.forEach(av => {
+      const span = document.createElement('span');
+      span.className = 'avatar-opt' + (av === selectedAvatar ? ' selected' : '');
+      span.textContent = av;
+      span.onclick = () => {
+        selectedAvatar = av;
+        document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
+        span.classList.add('selected');
+      };
+      picker.appendChild(span);
+    });
+    switchScreen('screen-create');
+  }
+
+  function createProfile() {
+    const nameInput = document.getElementById('player-name-input').value.trim();
+    if (!nameInput) {
+      alert('Please enter your name!');
+      return;
+    }
+    const newUser = { name: nameInput, avatar: selectedAvatar, score1: 0, score2: 0 };
+    users.push(newUser);
+    saveUsers();
+    startGameForUser(users.length - 1);
+  }
+
+  function exitToProfiles() {
+    clearTimeout(hideTimer);
+    clearInterval(barInterval);
+    showProfilesScreen();
+  }
+
+  // ==========================================
+  // 4. CUSTOM SLIDE-UP KEYBOARD
+  // ==========================================
+  function buildKeyboard() {
+    const rows = [
+      ['Q','W','E','R','T','Y','U','I','O','P'],
+      ['A','S','D','F','G','H','J','K','L'],
+      ['Z','X','C','V','B','N','M'],
+      ['SPACE']
+    ];
+
+    rows.forEach((letters, idx) => {
+      const rowEl = document.getElementById(`kb-row-${idx + 1}`);
+      rowEl.innerHTML = '';
+      letters.forEach(char => {
+        const btn = document.createElement('button');
+        btn.className = char === 'SPACE' ? 'key key-space' : 'key';
+        btn.textContent = char === 'SPACE' ? 'SPACE' : char;
+        btn.id = `key-${char}`;
+        btn.onclick = () => handleKeyPress(char === 'SPACE' ? ' ' : char.toLowerCase(), btn);
+        rowEl.appendChild(btn);
+      });
+    });
+  }
+
+  function toggleKeyboard(show) {
+    return;
+    const drawer = document.getElementById('keyboard-drawer');
+    if (show) {
+      drawer.classList.add('open');
+      document.body.classList.add('kb-active');
+      setTimeout(() => {
+        document.getElementById('slots-container')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+      }, 220);
+    } else {
+      drawer.classList.remove('open');
+    //  document.body.classList.remove('kb-active');
+    }
+  }
+
+  // ==========================================
+  // 5. CORE GAMEPLAY LOGIC
+  // ==========================================
+  let currentLevel = 1;
+  let currentWordObj = null;
+  let firstWord = '';
+  let targetWord = '';
+  let currentIndex = 0;
+  let isInputAllowed = false;
+  let hideTimer = null;
+  let barInterval = null;
+  let lastWordId = null;
+
+  function setLevel(level) {
+    currentLevel = level;
+    document.getElementById('lvl-btn-1').classList.toggle('active', level === 1);
+    document.getElementById('lvl-btn-2').classList.toggle('active', level === 2);
+    clearTimeout(hideTimer);
+    clearInterval(barInterval);
+    nextRound();
+  }
+
+  function startGameForUser(index) {
+    currentUser = users[index];
+    document.getElementById('hud-avatar').textContent = currentUser.avatar;
+    document.getElementById('hud-name').textContent = currentUser.name;
+    updateScoreHUD();
+    switchScreen('screen-game');
+    nextRound();
+  }
+
+  function updateScoreHUD(popLevel = null) {
+    document.getElementById('score-val-1').textContent = currentUser.score1;
+    document.getElementById('score-val-2').textContent = currentUser.score2;
+
+    if (popLevel === 1 || popLevel === 2) {
+      const badge = document.getElementById(`hud-score-${popLevel}`);
+      badge.classList.remove('score-pop');
+      void badge.offsetWidth;
+      badge.classList.add('score-pop');
+    }
+    saveUsers();
+  }
+
+  function speakCurrentWord() {
+    if (firstWord) {
+      speakEnglish(firstWord);
+    }
+  }
+
+  function nextRound() {
+    if (validWords.length === 0) {
+      alert("No playable words found!");
+      return;
+    }
+
+    let pool = validWords;
+    if (validWords.length > 1 && lastWordId !== null) {
+      pool = validWords.filter(w => w.id !== lastWordId);
+    }
+    currentWordObj = pool[Math.floor(Math.random() * pool.length)];
+    lastWordId = currentWordObj.id;
+
+    firstWord = currentWordObj.english.split('/')[0].trim();
+    targetWord = firstWord.toLowerCase();
+    currentIndex = 0;
+    isInputAllowed = false;
+
+    clearTimeout(hideTimer);
+    clearInterval(barInterval);
+
+    toggleKeyboard(false);
+    document.getElementById('card-emoji').textContent = currentWordObj.emoji;
+    document.getElementById('card-sinhala').textContent = currentWordObj.sinhala;
+
+    const englishEl = document.getElementById('card-english');
+    const timerWrap = document.getElementById('timer-wrap');
+    const timerBar = document.getElementById('timer-bar');
+    const feedback = document.getElementById('feedback-msg');
+
+    renderSlots();
+    speakCurrentWord();
+
+    if (currentLevel === 1) {
+      englishEl.textContent = firstWord;
+      englishEl.style.display = 'block';
+      englishEl.style.opacity = '1';
+
+      feedback.style.color = '#6C63FF';
+      feedback.textContent = 'Level 1: Memorize in 2 seconds! 👀';
+
+      timerWrap.style.visibility = 'visible';
+      timerBar.style.width = '100%';
+
+      let timeLeft = 1000;
+      barInterval = setInterval(() => {
+        timeLeft -= 50;
+        timerBar.style.width = Math.max(0, (timeLeft / 1000) * 100) + '%';
+      }, 50);
+
+      hideTimer = setTimeout(() => {
+        clearInterval(barInterval);
+        timerWrap.style.visibility = 'hidden';
+        englishEl.style.opacity = '0';
+        isInputAllowed = true;
+        feedback.style.color = '#2F2E41';
+        feedback.textContent = 'Now spell the word! ✍️';
+        highlightActiveSlot();
+        toggleKeyboard(true);
+      }, 1000);
+    } else {
+      englishEl.textContent = '';
+    //  englishEl.style.display = 'none';
+      englishEl.style.opacity = '0';
+      timerWrap.style.visibility = 'hidden';
+
+      isInputAllowed = true;
+      feedback.style.color = '#2F2E41';
+      feedback.textContent = 'Spell the English word from Sinhala!';
+      highlightActiveSlot();
+      toggleKeyboard(true);
+    }
+  }
+
+  function renderSlots() {
+    const container = document.getElementById('slots-container');
+    container.innerHTML = '';
+    for (let i = 0; i < targetWord.length; i++) {
+      const slot = document.createElement('div');
+      slot.id = `slot-${i}`;
+      if (targetWord[i] === ' ') {
+        slot.className = 'slot space';
+      } else {
+        slot.className = 'slot';
+      }
+      container.appendChild(slot);
+    }
+  }
+
+  function highlightActiveSlot() {
+    document.querySelectorAll('.slot').forEach(s => s.classList.remove('active-slot'));
+    if (currentIndex < targetWord.length) {
+      const active = document.getElementById(`slot-${currentIndex}`);
+      if (active) active.classList.add('active-slot');
+    }
+  }
+
+  function handleKeyPress(char, keyBtn) {
+    if (!isInputAllowed || currentIndex >= targetWord.length) return;
+
+    const expectedChar = targetWord[currentIndex];
+    const slot = document.getElementById(`slot-${currentIndex}`);
+    const feedback = document.getElementById('feedback-msg');
+    const scoreKey = currentLevel === 1 ? 'score1' : 'score2';
+
+    if (char === expectedChar) {
+      sfxCorrect();
+      slot.textContent = char === ' ' ? '␣' : char;
+      slot.classList.remove('active-slot', 'hint-shown');
+      slot.classList.add('filled');
+
+      if (keyBtn) {
+        keyBtn.classList.add('key-right');
+        setTimeout(() => keyBtn.classList.remove('key-right'), 250);
+      }
+
+      currentUser[scoreKey] += 1;
+      updateScoreHUD(currentLevel);
+
+      feedback.style.color = '#2ECC71';
+      feedback.textContent = 'Awesome! 🌟';
+
+      currentIndex++;
+
+      if (currentIndex >= targetWord.length) {
+        isInputAllowed = false;
+        sfxWin();
+        fireConfetti();
+        const englishEl = document.getElementById('card-english');
+        englishEl.textContent = firstWord;
+        englishEl.style.display = 'block';
+        englishEl.style.opacity = '1';
+        feedback.style.color = '#6C63FF';
+        feedback.textContent = '🎉 Fantastic! Next word coming...';
+        speakCurrentWord();
+        setTimeout(nextRound, 2200);
+      } else {
+        highlightActiveSlot();
+      }
+
+    } else {
+      sfxWrong();
+      if (keyBtn) {
+        keyBtn.classList.add('key-wrong');
+        setTimeout(() => keyBtn.classList.remove('key-wrong'), 300);
+      }
+
+      currentUser[scoreKey] = Math.max(0, currentUser[scoreKey] - 1);
+      updateScoreHUD(currentLevel);
+
+      const displayCorrect = expectedChar === ' ' ? 'SPACE' : expectedChar.toUpperCase();
+      slot.textContent = expectedChar === ' ' ? '␣' : expectedChar;
+      slot.classList.remove('hint-shown');
+      void slot.offsetWidth;
+      slot.classList.add('hint-shown');
+
+      feedback.style.color = '#FF4757';
+      feedback.textContent = `Oops! Type "${displayCorrect}" to continue! (-1)`;
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+  const activeTag = document.activeElement ? document.activeElement.tagName : '';
+  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+  const gameScreenActive = document.getElementById('screen-game').classList.contains('active');
+  if (!gameScreenActive || !isInputAllowed) return;
+
+  if (/^[a-zA-Z ]$/.test(e.key)) {
+    e.preventDefault();
+    const id = e.key === ' ' ? 'key-SPACE' : `key-${e.key.toUpperCase()}`;
+    handleKeyPress(e.key.toLowerCase(), document.getElementById(id));
+  }
+});
+
+  // ==========================================
+  // 6. CELEBRATION CONFETTI
+  // ==========================================
+  function fireConfetti() {
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const pieces = Array.from({ length: 65 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 7 + 4,
+      color: ['#FF6B6B', '#4ECDC4', '#FFE66D', '#6C63FF', '#2ECC71'][Math.floor(Math.random() * 5)],
+      vy: Math.random() * 4 + 3,
+      vx: Math.random() * 4 - 2
+    }));
+
+    let frames = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        p.y += p.vy;
+        p.x += p.vx;
+      });
+      frames++;
+      if (frames < 90) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+
+  // Initialize App
+  buildKeyboard();
+  showProfilesScreen();
+</script>
+</body>
+</html>
