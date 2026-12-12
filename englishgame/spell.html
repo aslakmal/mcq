@@ -14,6 +14,8 @@
     --bronze-bg: #F2D7B6;
     --bronze-border: #A0642A;
     --bronze-text: #5C3310;
+    --lvl3-bg: #E6E4FF;
+    --lvl3-border: #6C63FF;
     --dark: #2F2E41;
     --light: #F7FFF7;
     --purple: #6C63FF;
@@ -125,7 +127,7 @@
   }
   .btn-purple:active { box-shadow: 0 2px 0 #4b44b8; }
 
-  /* Star Badges (Brown Star for Level 1, Gold Star for Level 2) */
+  /* Star Badges */
   .star-icon {
     display: inline-block;
     width: 1.15em;
@@ -135,16 +137,23 @@
 
   .badge-lvl1 {
     background: var(--bronze-bg);
-    color: var(--bronze-text);
+    color: #1b1b1b;
     border: 2px solid var(--bronze-border);
     box-shadow: 0 3px 0 var(--bronze-border);
   }
 
-  .badge-lvl2 {
+  .badge-lvl3 {
     background: var(--accent);
-    color: var(--dark);
+    color: #1b1b1b;
     border: 2px solid #d9be3b;
     box-shadow: 0 3px 0 #d9be3b;
+  }
+
+  .badge-lvl2 {
+    background: #eee;
+    color: #1b1b1b;
+    border: 2px solid #999999;
+    box-shadow: 0 3px 0 #999999;
   }
 
   /* Login & Profiles */
@@ -257,6 +266,7 @@
   .level-switcher {
     display: flex;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 14px;
   }
@@ -308,6 +318,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .score-badge {
@@ -462,7 +474,7 @@
   }
 
   .feedback-msg {
-    height: 38px;
+    min-height: 38px;
     font-size: 1.1rem;
     font-weight: 700;
     margin-bottom: 5px;
@@ -480,7 +492,6 @@
     box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
     transform: translateY(105%);
     transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-    transform: translateY(0);
     z-index: 100;
   }
 
@@ -598,11 +609,67 @@
       max-width: 140px;
     }
   }
+
+  /* Milestone Congratulations Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(47, 46, 65, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 250;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: 28px;
+    padding: 26px 22px;
+    border: 5px solid var(--accent);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    text-align: center;
+  }
+
+  .modal-trophy {
+    font-size: 3.6rem;
+    margin-bottom: 8px;
+  }
+
+  .modal-title {
+    font-size: 1.7rem;
+    color: var(--purple);
+    margin-bottom: 8px;
+  }
+
+  .modal-text {
+    font-size: 1.15rem;
+    color: var(--dark);
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
 </style>
 </head>
-<body class="kb-active">
+<body>
 
 <canvas id="confetti"></canvas>
+
+<!-- CONGRATULATIONS POPUP -->
+<div id="milestone-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="milestone-title">
+  <div class="modal-card">
+    <div class="modal-trophy">🏆</div>
+    <h2 id="milestone-title" class="modal-title">Congratulations!</h2>
+    <p id="milestone-text" class="modal-text"></p>
+    <button class="btn btn-purple" onclick="closeMilestoneModal()">Keep Going! 🚀</button>
+  </div>
+</div>
 
 <div class="container">
   <!-- SCREEN 1: PROFILE SELECT -->
@@ -620,8 +687,8 @@
     <p style="margin-bottom: 10px; font-weight: 600;">Pick an Avatar:</p>
     <div id="avatar-picker" class="avatar-picker"></div>
     <div>
-      <button class="btn btn-secondary" onclick="showProfilesScreen()">Back</button>
       <button class="btn" onclick="createProfile()">Let's Play! 🚀</button>
+      <button class="btn btn-secondary" onclick="showProfilesScreen()">Back</button>
     </div>
   </div>
 
@@ -639,25 +706,26 @@
           <span id="score-val-1">0</span>
         </div>
         <div id="hud-score-2" class="score-badge badge-lvl2" title="Level 2 Score">
-          <svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="star-icon" viewBox="0 0 24 24">
+            <path fill="#C0C0C0" stroke="#808080" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
           <span id="score-val-2">0</span>
+        </div>
+        <div id="hud-score-3" class="score-badge badge-lvl3" title="Level 3 Score">
+          <svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span id="score-val-3">0</span>
         </div>
       </div>
     </div>
 
     <div class="level-switcher">
-      <button id="lvl-btn-1" class="level-btn active" onclick="setLevel(1)">
-        <svg class="star-icon" viewBox="0 0 24 24"><path fill="#A0642A" stroke="#5C3310" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        Level 1: 2s Peek
-      </button>
-      <button id="lvl-btn-2" class="level-btn" onclick="setLevel(2)">
-        <svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        Level 2: Sinhala Only
-      </button>
+      <button id="lvl-btn-1" class="level-btn active" onclick="setLevel(1)">Level 1: Peek</button>
+      <button id="lvl-btn-2" class="level-btn" onclick="setLevel(2)">Level 2: Listen</button>
+      <button id="lvl-btn-3" class="level-btn" onclick="setLevel(3)">Level 3: Sinhala Only</button>
     </div>
 
     <div class="flashcard">
-      <button class="sound-btn" onclick="speakCurrentWord()" title="Listen Again">🔊</button>
+      <button class="sound-btn" id="sound-btn" onclick="speakCurrentWord()" title="Listen Again">🔊</button>
       <div id="card-emoji" class="word-emoji">🏫</div>
       <div id="card-sinhala" class="sinhala-word">පාසල / ඉස්කෝලය</div>
       <div id="card-english" class="english-peek">school</div>
@@ -678,17 +746,18 @@
   <div class="kb-row" id="kb-row-3"></div>
   <div class="kb-row" id="kb-row-4"></div>
 </div>
+
 <script src="grade41.js"></script>
 <script>
-  
+  // ==========================================
+  // 1. WORD DATASET (Items with "exp" key are skipped)
+  // ==========================================
+  const sourceData = typeof data !== 'undefined' ? data : [];
+  const validWords = sourceData.filter(item => !Object.prototype.hasOwnProperty.call(item, 'exp'));
 
-  // Filter out any item that has the "exp" key
-  const validWords = data.filter(item => !Object.prototype.hasOwnProperty.call(item, 'exp'));
-
-  // SVG Star Icons
   const BROWN_STAR_SVG = `<svg class="star-icon" viewBox="0 0 24 24"><path fill="#A0642A" stroke="#5C3310" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
   const GOLD_STAR_SVG = `<svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
-
+  const SILVER_STAR_SVG = `<svg class=star-icon viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill=#C0C0C0 stroke=#808080 stroke-width=1.5 /></svg>`;
   // ==========================================
   // 2. SOUND EFFECTS (Web Audio API & Speech)
   // ==========================================
@@ -724,25 +793,35 @@
   }
 
   function speakEnglish(text) {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'en-US';
-      utter.rate = 0.85;
-      utter.pitch = 1.1;
-      window.speechSynthesis.speak(utter);
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.68;
+
+    const voices = window.speechSynthesis.getVoices();
+    const chosenVoice =
+      voices.find((v) => v.name === 'Google US English') ||
+      voices.find((v) => v.lang.startsWith('en'));
+
+    if (chosenVoice) {
+      utterance.voice = chosenVoice;
     }
+
+    window.speechSynthesis.speak(utterance);
   }
 
   // ==========================================
   // 3. MULTI-USER PROFILE MANAGEMENT
   // ==========================================
-  const AVATARS = ['🦁', '🦄', '🐼', '🦊', '🐸', '🐯', '🐙', '🦖', '🦋', '🚀'];
+  const AVATARS = ['🦁', '🦄', '🐼', '🦊', '🦈', '🦚', '🐙', '🐺', '🦋', '🍀'];
   let users = (JSON.parse(localStorage.getItem('wordMagicUsers')) || []).map(u => ({
     name: u.name,
     avatar: u.avatar,
     score1: typeof u.score1 === 'number' ? u.score1 : (u.score || 0),
-    score2: typeof u.score2 === 'number' ? u.score2 : 0
+    score2: typeof u.score2 === 'number' ? u.score2 : 0,
+    score3: typeof u.score3 === 'number' ? u.score3 : 0
   }));
   let currentUser = null;
   let selectedAvatar = AVATARS[0];
@@ -773,7 +852,8 @@
           <div class="profile-name">${u.name}</div>
           <div class="profile-scores">
             <span class="mini-badge badge-lvl1" title="Level 1">${BROWN_STAR_SVG} ${u.score1}</span>
-            <span class="mini-badge badge-lvl2" title="Level 2">${GOLD_STAR_SVG} ${u.score2}</span>
+            <span class="mini-badge badge-lvl2" title="Level 2">${SILVER_STAR_SVG} ${u.score2}</span>
+            <span class="mini-badge badge-lvl3" title="Level 3">${GOLD_STAR_SVG} ${u.score3}</span>
           </div>
         `;
         card.onclick = () => startGameForUser(index);
@@ -784,15 +864,15 @@
   }
 
   function deleteUser(e, index) {
-  e.stopPropagation();
-  const userName = users[index]?.name || 'this player';
-  if (!confirm(`Are you sure you want to delete "${userName}"?`)) {
-    return;
+    e.stopPropagation();
+    const userName = users[index]?.name || 'this player';
+    if (!confirm(`Are you sure you want to delete "${userName}"?`)) {
+      return;
+    }
+    users.splice(index, 1);
+    saveUsers();
+    showProfilesScreen();
   }
-  users.splice(index, 1);
-  saveUsers();
-  showProfilesScreen();
-}
 
   function showCreateScreen() {
     document.getElementById('player-name-input').value = '';
@@ -819,7 +899,7 @@
       alert('Please enter your name!');
       return;
     }
-    const newUser = { name: nameInput, avatar: selectedAvatar, score1: 0, score2: 0 };
+    const newUser = { name: nameInput, avatar: selectedAvatar, score1: 0, score2: 0, score3: 0 };
     users.push(newUser);
     saveUsers();
     startGameForUser(users.length - 1);
@@ -828,6 +908,7 @@
   function exitToProfiles() {
     clearTimeout(hideTimer);
     clearInterval(barInterval);
+    isInputAllowed = false;
     showProfilesScreen();
   }
 
@@ -836,10 +917,10 @@
   // ==========================================
   function buildKeyboard() {
     const rows = [
-      ['Q','W','E','R','T','Y','U','I','O','P'],
-      ['A','S','D','F','G','H','J','K','L'],
-      ['Z','X','C','V','B','N','M'],
-      ['SPACE']
+      ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'],
+      ['J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R'],
+      ['S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'],
+      ["’", ',', 'SPACE', '.']
     ];
 
     rows.forEach((letters, idx) => {
@@ -857,7 +938,7 @@
   }
 
   function toggleKeyboard(show) {
-    return;
+   // show=true;
     const drawer = document.getElementById('keyboard-drawer');
     if (show) {
       drawer.classList.add('open');
@@ -870,7 +951,7 @@
       }, 220);
     } else {
       drawer.classList.remove('open');
-    //  document.body.classList.remove('kb-active');
+      document.body.classList.remove('kb-active');
     }
   }
 
@@ -886,11 +967,46 @@
   let hideTimer = null;
   let barInterval = null;
   let lastWordId = null;
+  let wordDeck = [];
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function getNextWord(words, prevId) {
+    if (!words || words.length === 0) return null;
+
+    const validIds = new Set(words.map(w => w.id));
+    wordDeck = wordDeck.filter(w => validIds.has(w.id));
+
+    if (wordDeck.length === 0) {
+      wordDeck = shuffleArray(words);
+      if (wordDeck.length > 1 && prevId !== null && wordDeck[0].id === prevId) {
+        const swapIndex = wordDeck.findIndex(w => w.id !== prevId);
+        if (swapIndex > 0) {
+          [wordDeck[0], wordDeck[swapIndex]] = [wordDeck[swapIndex], wordDeck[0]];
+        }
+      }
+    }
+
+    return wordDeck.shift();
+  }
+
+  function normalizeChar(ch) {
+    if (ch === '’' || ch === "'") return "'";
+    return ch.toLowerCase();
+  }
 
   function setLevel(level) {
     currentLevel = level;
     document.getElementById('lvl-btn-1').classList.toggle('active', level === 1);
     document.getElementById('lvl-btn-2').classList.toggle('active', level === 2);
+    document.getElementById('lvl-btn-3').classList.toggle('active', level === 3);
     clearTimeout(hideTimer);
     clearInterval(barInterval);
     nextRound();
@@ -908,8 +1024,9 @@
   function updateScoreHUD(popLevel = null) {
     document.getElementById('score-val-1').textContent = currentUser.score1;
     document.getElementById('score-val-2').textContent = currentUser.score2;
+    document.getElementById('score-val-3').textContent = currentUser.score3;
 
-    if (popLevel === 1 || popLevel === 2) {
+    if (popLevel === 1 || popLevel === 2 || popLevel === 3) {
       const badge = document.getElementById(`hud-score-${popLevel}`);
       badge.classList.remove('score-pop');
       void badge.offsetWidth;
@@ -930,22 +1047,18 @@
       return;
     }
 
-    let pool = validWords;
-    if (validWords.length > 1 && lastWordId !== null) {
-      pool = validWords.filter(w => w.id !== lastWordId);
-    }
-    currentWordObj = pool[Math.floor(Math.random() * pool.length)];
+    currentWordObj = getNextWord(validWords, lastWordId);
     lastWordId = currentWordObj.id;
 
     firstWord = currentWordObj.english.split('/')[0].trim();
-    targetWord = firstWord.toLowerCase();
+    targetWord = firstWord.toLowerCase().replace(/[.!?]$/, "");
     currentIndex = 0;
     isInputAllowed = false;
 
     clearTimeout(hideTimer);
     clearInterval(barInterval);
 
-    toggleKeyboard(false);
+    //toggleKeyboard(false);
     document.getElementById('card-emoji').textContent = currentWordObj.emoji;
     document.getElementById('card-sinhala').textContent = currentWordObj.sinhala;
 
@@ -953,25 +1066,24 @@
     const timerWrap = document.getElementById('timer-wrap');
     const timerBar = document.getElementById('timer-bar');
     const feedback = document.getElementById('feedback-msg');
-
+    const soundBtn = document.getElementById('sound-btn');
+    
     renderSlots();
-    speakCurrentWord();
 
     if (currentLevel === 1) {
       englishEl.textContent = firstWord;
       englishEl.style.display = 'block';
       englishEl.style.opacity = '1';
-
-      feedback.style.color = '#6C63FF';
-      feedback.textContent = 'Level 1: Memorize in 2 seconds! 👀';
-
       timerWrap.style.visibility = 'visible';
       timerBar.style.width = '100%';
+      feedback.style.color = '#6C63FF';
+      feedback.textContent = 'Level 1: Memorize in 2 seconds! 👀';
+      speakCurrentWord();
 
-      let timeLeft = 1000;
+      let timeLeft = 2000;
       barInterval = setInterval(() => {
         timeLeft -= 50;
-        timerBar.style.width = Math.max(0, (timeLeft / 1000) * 100) + '%';
+        timerBar.style.width = Math.max(0, (timeLeft / 2000) * 100) + '%';
       }, 50);
 
       hideTimer = setTimeout(() => {
@@ -980,19 +1092,34 @@
         englishEl.style.opacity = '0';
         isInputAllowed = true;
         feedback.style.color = '#2F2E41';
-        feedback.textContent = 'Now spell the word! ✍️';
+        feedback.textContent = 'Spell the word!';
+        soundBtn.style.display = 'block';
         highlightActiveSlot();
         toggleKeyboard(true);
-      }, 1000);
-    } else {
+      }, 2000);
+    } else if (currentLevel === 2) {
       englishEl.textContent = '';
-    //  englishEl.style.display = 'none';
+     // englishEl.style.display = 'none';
       englishEl.style.opacity = '0';
       timerWrap.style.visibility = 'hidden';
+      feedback.style.color = '#2F2E41';
+      feedback.textContent = 'Spell the word!';
+      soundBtn.style.display = 'block';
+      speakCurrentWord();
 
       isInputAllowed = true;
+      highlightActiveSlot();
+      toggleKeyboard(true);
+    } else {
+      englishEl.textContent = '';
+      //englishEl.style.display = 'none';
+      englishEl.style.opacity = '0';
+      timerWrap.style.visibility = 'hidden';
       feedback.style.color = '#2F2E41';
-      feedback.textContent = 'Spell the English word from Sinhala!';
+      feedback.textContent = 'Spell the word!';
+      soundBtn.style.display = 'none';
+
+      isInputAllowed = true;
       highlightActiveSlot();
       toggleKeyboard(true);
     }
@@ -1004,11 +1131,7 @@
     for (let i = 0; i < targetWord.length; i++) {
       const slot = document.createElement('div');
       slot.id = `slot-${i}`;
-      if (targetWord[i] === ' ') {
-        slot.className = 'slot space';
-      } else {
-        slot.className = 'slot';
-      }
+      slot.className = targetWord[i] === ' ' ? 'slot space' : 'slot';
       container.appendChild(slot);
     }
   }
@@ -1027,11 +1150,11 @@
     const expectedChar = targetWord[currentIndex];
     const slot = document.getElementById(`slot-${currentIndex}`);
     const feedback = document.getElementById('feedback-msg');
-    const scoreKey = currentLevel === 1 ? 'score1' : 'score2';
+    const scoreKey = currentLevel === 1 ? 'score1' : currentLevel === 2 ? 'score2' : 'score3';
 
-    if (char === expectedChar) {
+    if (normalizeChar(char) === normalizeChar(expectedChar)) {
       sfxCorrect();
-      slot.textContent = char === ' ' ? '␣' : char;
+      slot.textContent = expectedChar === ' ' ? '␣' : expectedChar;
       slot.classList.remove('active-slot', 'hint-shown');
       slot.classList.add('filled');
 
@@ -1040,8 +1163,10 @@
         setTimeout(() => keyBtn.classList.remove('key-right'), 250);
       }
 
+      const prevScore = currentUser[scoreKey];
       currentUser[scoreKey] += 1;
       updateScoreHUD(currentLevel);
+      checkMilestone(prevScore, currentUser[scoreKey], currentLevel);
 
       feedback.style.color = '#2ECC71';
       feedback.textContent = 'Awesome! 🌟';
@@ -1051,7 +1176,6 @@
       if (currentIndex >= targetWord.length) {
         isInputAllowed = false;
         sfxWin();
-        fireConfetti();
         const englishEl = document.getElementById('card-english');
         englishEl.textContent = firstWord;
         englishEl.style.display = 'block';
@@ -1063,7 +1187,6 @@
       } else {
         highlightActiveSlot();
       }
-
     } else {
       sfxWrong();
       if (keyBtn) {
@@ -1086,21 +1209,21 @@
   }
 
   document.addEventListener('keydown', (e) => {
-  const activeTag = document.activeElement ? document.activeElement.tagName : '';
-  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
 
-  const gameScreenActive = document.getElementById('screen-game').classList.contains('active');
-  if (!gameScreenActive || !isInputAllowed) return;
+    const gameScreenActive = document.getElementById('screen-game').classList.contains('active');
+    if (!gameScreenActive || !isInputAllowed) return;
 
-  if (/^[a-zA-Z ]$/.test(e.key)) {
-    e.preventDefault();
-    const id = e.key === ' ' ? 'key-SPACE' : `key-${e.key.toUpperCase()}`;
-    handleKeyPress(e.key.toLowerCase(), document.getElementById(id));
-  }
-});
+    if (/^[a-zA-Z ]$/.test(e.key)) {
+      e.preventDefault();
+      const id = e.key === ' ' ? 'key-SPACE' : `key-${e.key.toUpperCase()}`;
+      handleKeyPress(e.key.toLowerCase(), document.getElementById(id));
+    }
+  });
 
   // ==========================================
-  // 6. CELEBRATION CONFETTI
+  // 6. CELEBRATION CONFETTI & MILESTONES
   // ==========================================
   function fireConfetti() {
     const canvas = document.getElementById('confetti');
@@ -1133,6 +1256,61 @@
       else ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
     draw();
+  }
+
+  let milestoneResumeTimer = null;
+
+  function checkMilestone(prevScore, newScore, level) {
+    const prevMilestone = Math.floor(prevScore / 100);
+    const newMilestone = Math.floor(newScore / 100);
+
+    if (newMilestone > prevMilestone && newScore >= 100) {
+      const reachedPoints = newMilestone * 100;
+      const levelLabel =
+        level === 1 ? `Level 1 ${BROWN_STAR_SVG}` :
+        level === 2 ? `Level 2 ${SILVER_STAR_SVG}` :
+        `Level 3 ${GOLD_STAR_SVG}`;
+
+      if (currentIndex < targetWord.length) {
+        clearTimeout(hideTimer);
+        clearInterval(barInterval);
+      }
+      clearTimeout(milestoneResumeTimer);
+      isInputAllowed = false;
+      toggleKeyboard(false);
+
+      document.getElementById('milestone-title').textContent = `🎉 ${reachedPoints} Points Milestone!`;
+      document.getElementById('milestone-text').innerHTML =
+        `Awesome job, ${currentUser.name}! You reached ${reachedPoints} points in ${levelLabel}!`;
+      document.getElementById('milestone-modal').classList.add('open');
+
+      sfxWin();
+      fireConfetti();
+    }
+  }
+
+  function closeMilestoneModal() {
+    document.getElementById('milestone-modal').classList.remove('open');
+    clearTimeout(milestoneResumeTimer);
+
+    if (!document.getElementById('screen-game').classList.contains('active')) {
+      return;
+    }
+
+    if (currentIndex >= targetWord.length) {
+      milestoneResumeTimer = setTimeout(() => {
+        if (document.getElementById('screen-game').classList.contains('active')) {
+          nextRound();
+        }
+      }, 600);
+      return;
+    }
+
+    isInputAllowed = true;
+    document.getElementById('feedback-msg').style.color = '#2F2E41';
+    document.getElementById('feedback-msg').textContent = 'Keep going! Finish the word! ✍️';
+    highlightActiveSlot();
+    toggleKeyboard(true);
   }
 
   // Initialize App
