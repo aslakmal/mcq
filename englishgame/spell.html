@@ -470,7 +470,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    text-transform: uppercase;
     color: var(--dark);
     transition: all 0.2s;
   }
@@ -531,6 +530,11 @@
 
   .keyboard-drawer.open {
     transform: translateY(0);
+  }
+
+  .keyboard-drawer.caps-mode .key:not(.key-space) {
+    background: #fff9db;
+    border: 2px solid var(--accent);
   }
 
   .kb-row {
@@ -806,7 +810,7 @@
   // 1. WORD DATASET (Items with "exp" key are skipped)
   // ==========================================
   const sourceData = typeof data !== 'undefined' ? data : [];
-  const validWords = sourceData.filter(item => !Object.prototype.hasOwnProperty.call(item, 'exp'));
+  const validWords = sourceData;//.filter(item => !Object.prototype.hasOwnProperty.call(item, 'exp'));
 
   const BROWN_STAR_SVG = `<svg class="star-icon" viewBox="0 0 24 24"><path fill="#A0642A" stroke="#5C3310" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
   const GOLD_STAR_SVG = `<svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
@@ -1089,15 +1093,16 @@
     };
     await putUserInDB(newUser);
     users.push(newUser);
-    pendingUserIndex = users.length - 1;
+    const createdIndex = users.length - 1;
     showProfilesScreen();
-    selectProfileForLevel(pendingUserIndex);
+    selectProfileForLevel(createdIndex);
   }
 
   function exitToProfiles() {
     clearTimeout(hideTimer);
     clearInterval(barInterval);
     clearTimeout(nextRoundTimer);
+    clearTimeout(milestoneResumeTimer);
     isInputAllowed = false;
     currentUser = null;
     showProfilesScreen();
@@ -1119,18 +1124,44 @@
       rowEl.innerHTML = '';
       letters.forEach(char => {
         const btn = document.createElement('button');
+        const isSpecial = ['SPACE', '’', ',', '.'].includes(char);
         btn.className = char === 'SPACE' ? 'key key-space' : 'key';
-        btn.textContent = char === 'SPACE' ? 'SPACE' : char;
+        btn.textContent = char === 'SPACE' ? 'SPACE' : char.toLowerCase();
         btn.id = `key-${char}`;
-        btn.onclick = () => handleKeyPress(char === 'SPACE' ? ' ' : char.toLowerCase(), btn);
+
+        if (!isSpecial) {
+          btn.dataset.letter = char.toLowerCase();
+          btn.onclick = () => {
+            const isUpper = btn.textContent === btn.textContent.toUpperCase() && btn.textContent !== btn.textContent.toLowerCase();
+            handleKeyPress(isUpper ? btn.dataset.letter.toUpperCase() : btn.dataset.letter, btn);
+          };
+        } else {
+          const mapped = char === 'SPACE' ? ' ' : char;
+          btn.onclick = () => handleKeyPress(mapped, btn);
+        }
+
         rowEl.appendChild(btn);
       });
+    });
+  }
+
+  function syncKeyboardCase() {
+    const drawer = document.getElementById('keyboard-drawer');
+    const nextExpected = currentIndex < targetWord.length ? targetWord[currentIndex] : '';
+    const needsUpper = /^[A-Z]$/.test(nextExpected);
+
+    drawer.classList.toggle('caps-mode', needsUpper);
+
+    document.querySelectorAll('.key[data-letter]').forEach(btn => {
+      const base = btn.dataset.letter;
+      btn.textContent = needsUpper ? base.toUpperCase() : base.toLowerCase();
     });
   }
 
   function toggleKeyboard(show) {
     const drawer = document.getElementById('keyboard-drawer');
     if (show) {
+      syncKeyboardCase();
       drawer.classList.add('open');
       document.body.classList.add('kb-active');
       setTimeout(() => {
@@ -1186,9 +1217,9 @@
     return validWords[nextIndex];
   }
 
-  function normalizeChar(ch) {
+  function normalizeToken(ch) {
     if (ch === '’' || ch === "'") return "'";
-    return ch.toLowerCase();
+    return ch;
   }
 
   function startGameWithLevel(level) {
@@ -1240,13 +1271,14 @@
     }
 
     firstWord = currentWordObj.english.split('/')[0].trim();
-    targetWord = firstWord.toLowerCase().replace(/[.!?]$/, "");
+    targetWord = firstWord.replace(/[.!?]$/, '');
     currentIndex = 0;
     isInputAllowed = false;
 
     clearTimeout(hideTimer);
     clearInterval(barInterval);
     clearTimeout(nextRoundTimer);
+
     document.getElementById('card-emoji').textContent = currentWordObj.emoji;
     document.getElementById('card-sinhala').textContent = currentWordObj.sinhala;
 
@@ -1328,6 +1360,7 @@
       const active = document.getElementById(`slot-${currentIndex}`);
       if (active) active.classList.add('active-slot');
     }
+    syncKeyboardCase();
   }
 
   function handleKeyPress(char, keyBtn) {
@@ -1338,7 +1371,7 @@
     const feedback = document.getElementById('feedback-msg');
     const scoreKey = currentLevel === 1 ? 'score1' : currentLevel === 2 ? 'score2' : 'score3';
 
-    if (normalizeChar(char) === normalizeChar(expectedChar)) {
+    if (normalizeToken(char) === normalizeToken(expectedChar)) {
       sfxCorrect();
       slot.textContent = expectedChar === ' ' ? '␣' : expectedChar;
       slot.classList.remove('active-slot', 'hint-shown');
@@ -1384,14 +1417,18 @@
       currentUser[scoreKey] = Math.max(0, currentUser[scoreKey] - 1);
       updateScoreHUD(currentLevel);
 
-      const displayCorrect = expectedChar === ' ' ? 'SPACE' : expectedChar.toUpperCase();
+      const isCaseMismatch = char.toLowerCase() === expectedChar.toLowerCase() && char !== expectedChar;
+      const displayCorrect = expectedChar === ' ' ? 'SPACE' : expectedChar;
+
       slot.textContent = expectedChar === ' ' ? '␣' : expectedChar;
       slot.classList.remove('hint-shown');
       void slot.offsetWidth;
       slot.classList.add('hint-shown');
 
       feedback.style.color = '#FF4757';
-      feedback.textContent = `Oops! Type "${displayCorrect}" to continue! (-1)`;
+      feedback.textContent = isCaseMismatch
+        ? `Check case! Type "${displayCorrect}" (${/[A-Z]/.test(expectedChar) ? 'CAPITAL' : 'lowercase'})! (-1)`
+        : `Oops! Type "${displayCorrect}" to continue! (-1)`;
     }
   }
 
@@ -1405,7 +1442,7 @@
     if (/^[a-zA-Z ]$/.test(e.key)) {
       e.preventDefault();
       const id = e.key === ' ' ? 'key-SPACE' : `key-${e.key.toUpperCase()}`;
-      handleKeyPress(e.key.toLowerCase(), document.getElementById(id));
+      handleKeyPress(e.key, document.getElementById(id));
     }
   });
 
@@ -1448,57 +1485,59 @@
   let milestoneResumeTimer = null;
 
   function checkMilestone(prevScore, newScore, level) {
-  const prevMilestone = Math.floor(prevScore / 100);
-  const newMilestone = Math.floor(newScore / 100);
+    const prevMilestone = Math.floor(prevScore / 100);
+    const newMilestone = Math.floor(newScore / 100);
 
-  if (newMilestone > prevMilestone && newScore >= 100) {
-    const reachedPoints = newMilestone * 100;
-    const levelLabel =
-      level === 1 ? `Level 1 ${BROWN_STAR_SVG}` :
-      level === 2 ? `Level 2 ${SILVER_STAR_SVG}` :
-      `Level 3 ${GOLD_STAR_SVG}`;
+    if (newMilestone > prevMilestone && newScore >= 100) {
+      const reachedPoints = newMilestone * 100;
+      const levelLabel =
+        level === 1 ? `Level 1 ${BROWN_STAR_SVG}` :
+        level === 2 ? `Level 2 ${SILVER_STAR_SVG}` :
+        `Level 3 ${GOLD_STAR_SVG}`;
 
-    clearTimeout(hideTimer);
-    clearInterval(barInterval);
-    clearTimeout(nextRoundTimer);
-    clearTimeout(milestoneResumeTimer);
-    isInputAllowed = false;
-    toggleKeyboard(false);
-
-    document.getElementById('milestone-title').textContent = `🎉 ${reachedPoints} Points Milestone!`;
-    document.getElementById('milestone-text').innerHTML =
-      `Awesome job, ${currentUser.name}! You reached ${reachedPoints} points in ${levelLabel}!`;
-    document.getElementById('milestone-modal').classList.add('open');
-
-    sfxWin();
-    fireConfetti();
-  }
-}
-
-function closeMilestoneModal() {
-  document.getElementById('milestone-modal').classList.remove('open');
-  clearTimeout(milestoneResumeTimer);
-  clearTimeout(nextRoundTimer);
-
-  if (!document.getElementById('screen-game').classList.contains('active')) {
-    return;
-  }
-
-  if (currentIndex >= targetWord.length) {
-    nextRoundTimer = setTimeout(() => {
-      if (document.getElementById('screen-game').classList.contains('active')) {
-        nextRound();
+      if (currentIndex < targetWord.length) {
+        clearTimeout(hideTimer);
+        clearInterval(barInterval);
       }
-    }, 600);
-    return;
+      clearTimeout(nextRoundTimer);
+      clearTimeout(milestoneResumeTimer);
+      isInputAllowed = false;
+      toggleKeyboard(false);
+
+      document.getElementById('milestone-title').textContent = `🎉 ${reachedPoints} Points Milestone!`;
+      document.getElementById('milestone-text').innerHTML =
+        `Awesome job, ${currentUser.name}! You reached ${reachedPoints} points in ${levelLabel}!`;
+      document.getElementById('milestone-modal').classList.add('open');
+
+      sfxWin();
+      fireConfetti();
+    }
   }
 
-  isInputAllowed = true;
-  document.getElementById('feedback-msg').style.color = '#2F2E41';
-  document.getElementById('feedback-msg').textContent = 'Keep going! Finish the word! ✍️';
-  highlightActiveSlot();
-  toggleKeyboard(true);
-}
+  function closeMilestoneModal() {
+    document.getElementById('milestone-modal').classList.remove('open');
+    clearTimeout(milestoneResumeTimer);
+    clearTimeout(nextRoundTimer);
+
+    if (!document.getElementById('screen-game').classList.contains('active')) {
+      return;
+    }
+
+    if (currentIndex >= targetWord.length) {
+      nextRoundTimer = setTimeout(() => {
+        if (document.getElementById('screen-game').classList.contains('active')) {
+          nextRound();
+        }
+      }, 600);
+      return;
+    }
+
+    isInputAllowed = true;
+    document.getElementById('feedback-msg').style.color = '#2F2E41';
+    document.getElementById('feedback-msg').textContent = 'Keep going! Finish the word! ✍️';
+    highlightActiveSlot();
+    toggleKeyboard(true);
+  }
 
   // Initialize App
   async function initApp() {
