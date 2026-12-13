@@ -183,6 +183,11 @@
     box-shadow: 0 8px 15px rgba(0,0,0,0.08);
   }
 
+  .profile-card.selected {
+    border-color: var(--purple);
+    background: #f5f4ff;
+  }
+
   .profile-avatar {
     font-size: 2.8rem;
     display: block;
@@ -225,6 +230,66 @@
   }
   .delete-user:hover { color: var(--red); }
 
+  /* Start Page Level Box (Shown after selecting a profile) */
+  .start-level-panel {
+    display: none;
+    background: #f8f9ff;
+    border: 3px solid var(--purple);
+    border-radius: 22px;
+    padding: 16px 14px;
+    margin: 16px 0;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .start-level-panel.open {
+    display: block;
+  }
+
+  .selected-player-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .level-picker-grid {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .level-choice-btn {
+    border: 3px solid var(--purple);
+    background: #fff;
+    color: var(--dark);
+    padding: 10px 16px;
+    border-radius: 18px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #d5d2ff;
+    transition: transform 0.1s, background 0.15s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .level-choice-btn:hover {
+    background: var(--purple);
+    color: #fff;
+    box-shadow: 0 4px 0 #4b44b8;
+  }
+
+  .level-choice-btn:active {
+    transform: translateY(3px);
+  }
+
   /* Create User Form */
   .input-box {
     width: 80%;
@@ -260,37 +325,6 @@
     border-color: var(--primary);
     background: #ffe8e8;
     transform: scale(1.15);
-  }
-
-  /* Level Selector */
-  .level-switcher {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .level-btn {
-    border: 3px solid var(--purple);
-    background: #fff;
-    color: var(--purple);
-    padding: 7px 16px;
-    border-radius: 20px;
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 700;
-    font-size: 0.98rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .level-btn.active {
-    background: var(--purple);
-    color: #fff;
-    box-shadow: 0 4px 0 #4b44b8;
   }
 
   /* Game Header */
@@ -672,11 +706,36 @@
 </div>
 
 <div class="container">
-  <!-- SCREEN 1: PROFILE SELECT -->
+  <!-- SCREEN 1: PROFILE & LEVEL SELECT -->
   <div id="screen-profiles" class="screen active">
     <h1>✨ Word Magic ✨</h1>
     <p>Choose your player profile to start!</p>
     <div id="profiles-list" class="profiles-grid"></div>
+
+    <!-- Shown after selecting a profile -->
+    <div id="start-level-panel" class="start-level-panel">
+      <div class="selected-player-banner">
+        <span id="selected-player-avatar" style="font-size: 1.7rem;">🦁</span>
+        <span id="selected-player-name">Player</span>
+        <span>— Pick a Level:</span>
+      </div>
+      <div class="level-picker-grid">
+        <button class="level-choice-btn" onclick="startGameWithLevel(1)">
+          <svg class="star-icon" viewBox="0 0 24 24"><path fill="#A0642A" stroke="#5C3310" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Level 1: Peek
+        </button>
+        <button class="level-choice-btn" onclick="startGameWithLevel(2)">
+          <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#C0C0C0" stroke="#808080" stroke-width="1.5" /></svg>
+          Level 2: Listen
+        </button>
+        <button class="level-choice-btn" onclick="startGameWithLevel(3)">
+          <svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Level 3: Sinhala Only
+        </button>
+      </div>
+      <button class="switch-btn" onclick="clearSelectedProfile()">Cancel</button>
+    </div>
+
     <button class="btn btn-purple" onclick="showCreateScreen()">➕ New Player</button>
   </div>
 
@@ -718,12 +777,6 @@
       </div>
     </div>
 
-    <div class="level-switcher">
-      <button id="lvl-btn-1" class="level-btn active" onclick="setLevel(1)">Level 1: Peek</button>
-      <button id="lvl-btn-2" class="level-btn" onclick="setLevel(2)">Level 2: Listen</button>
-      <button id="lvl-btn-3" class="level-btn" onclick="setLevel(3)">Level 3: Sinhala Only</button>
-    </div>
-
     <div class="flashcard">
       <button class="sound-btn" id="sound-btn" onclick="speakCurrentWord()" title="Listen Again">🔊</button>
       <div id="card-emoji" class="word-emoji">🏫</div>
@@ -757,7 +810,8 @@
 
   const BROWN_STAR_SVG = `<svg class="star-icon" viewBox="0 0 24 24"><path fill="#A0642A" stroke="#5C3310" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
   const GOLD_STAR_SVG = `<svg class="star-icon" viewBox="0 0 24 24"><path fill="#FFA502" stroke="#B87300" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
-  const SILVER_STAR_SVG = `<svg class=star-icon viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill=#C0C0C0 stroke=#808080 stroke-width=1.5 /></svg>`;
+  const SILVER_STAR_SVG = `<svg class="star-icon" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#C0C0C0" stroke="#808080" stroke-width="1.5" /></svg>`;
+
   // ==========================================
   // 2. SOUND EFFECTS (Web Audio API & Speech)
   // ==========================================
@@ -813,21 +867,120 @@
   }
 
   // ==========================================
-  // 3. MULTI-USER PROFILE MANAGEMENT
+  // 3. MULTI-USER PROFILE MANAGEMENT (IndexedDB)
   // ==========================================
   const AVATARS = ['🦁', '🦄', '🐼', '🦊', '🦈', '🦚', '🐙', '🐺', '🦋', '🍀'];
-  let users = (JSON.parse(localStorage.getItem('wordMagicUsers')) || []).map(u => ({
-    name: u.name,
-    avatar: u.avatar,
-    score1: typeof u.score1 === 'number' ? u.score1 : (u.score || 0),
-    score2: typeof u.score2 === 'number' ? u.score2 : 0,
-    score3: typeof u.score3 === 'number' ? u.score3 : 0
-  }));
+  const DB_NAME = 'wordMagicDB';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'users';
+
+  let db = null;
+  let users = [];
   let currentUser = null;
+  let pendingUserIndex = null;
   let selectedAvatar = AVATARS[0];
 
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+      request.onupgradeneeded = (event) => {
+        const database = event.target.result;
+        if (!database.objectStoreNames.contains(STORE_NAME)) {
+          database.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+        }
+      };
+
+      request.onsuccess = (event) => {
+        db = event.target.result;
+        resolve(db);
+      };
+
+      request.onerror = (event) => {
+        console.error('IndexedDB error:', event.target.error);
+        reject(event.target.error);
+      };
+    });
+  }
+
+  function getAllUsersFromDB() {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.getAll();
+
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function putUserInDB(user) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.put(user);
+
+      req.onsuccess = (e) => {
+        user.id = e.target.result;
+        resolve(user);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function deleteUserFromDB(userId) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.delete(userId);
+
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function loadUsers() {
+    const storedUsers = await getAllUsersFromDB();
+
+    if (storedUsers.length === 0 && localStorage.getItem('wordMagicUsers')) {
+      const legacyUsers = JSON.parse(localStorage.getItem('wordMagicUsers')) || [];
+      for (const u of legacyUsers) {
+        await putUserInDB({
+          name: u.name,
+          avatar: u.avatar,
+          score1: typeof u.score1 === 'number' ? u.score1 : (u.score || 0),
+          score2: typeof u.score2 === 'number' ? u.score2 : 0,
+          score3: typeof u.score3 === 'number' ? u.score3 : 0,
+          lastWordId1: u.lastWordId1 ?? u.lastWordId ?? null,
+          lastWordId2: u.lastWordId2 ?? null,
+          lastWordId3: u.lastWordId3 ?? null
+        });
+      }
+      localStorage.removeItem('wordMagicUsers');
+      users = await getAllUsersFromDB();
+      return;
+    }
+
+    users = storedUsers.map(u => ({
+      id: u.id,
+      name: u.name,
+      avatar: u.avatar,
+      score1: typeof u.score1 === 'number' ? u.score1 : 0,
+      score2: typeof u.score2 === 'number' ? u.score2 : 0,
+      score3: typeof u.score3 === 'number' ? u.score3 : 0,
+      lastWordId1: u.lastWordId1 ?? u.lastWordId ?? null,
+      lastWordId2: u.lastWordId2 ?? null,
+      lastWordId3: u.lastWordId3 ?? null
+    }));
+  }
+
   function saveUsers() {
-    localStorage.setItem('wordMagicUsers', JSON.stringify(users));
+    if (!db) return;
+    if (currentUser) {
+      putUserInDB(currentUser);
+    } else {
+      users.forEach(u => putUserInDB(u));
+    }
   }
 
   function switchScreen(screenId) {
@@ -835,8 +988,29 @@
     document.getElementById(screenId).classList.add('active');
   }
 
+  function selectProfileForLevel(index) {
+    pendingUserIndex = index;
+    const u = users[index];
+    if (!u) return;
+
+    document.querySelectorAll('.profile-card').forEach((card, idx) => {
+      card.classList.toggle('selected', idx === index);
+    });
+
+    document.getElementById('selected-player-avatar').textContent = u.avatar;
+    document.getElementById('selected-player-name').textContent = u.name;
+    document.getElementById('start-level-panel').classList.add('open');
+  }
+
+  function clearSelectedProfile() {
+    pendingUserIndex = null;
+    document.querySelectorAll('.profile-card').forEach(card => card.classList.remove('selected'));
+    document.getElementById('start-level-panel').classList.remove('open');
+  }
+
   function showProfilesScreen() {
     toggleKeyboard(false);
+    clearSelectedProfile();
     const list = document.getElementById('profiles-list');
     list.innerHTML = '';
 
@@ -856,25 +1030,29 @@
             <span class="mini-badge badge-lvl3" title="Level 3">${GOLD_STAR_SVG} ${u.score3}</span>
           </div>
         `;
-        card.onclick = () => startGameForUser(index);
+        card.onclick = () => selectProfileForLevel(index);
         list.appendChild(card);
       });
     }
     switchScreen('screen-profiles');
   }
 
-  function deleteUser(e, index) {
+  async function deleteUser(e, index) {
     e.stopPropagation();
-    const userName = users[index]?.name || 'this player';
+    const targetUser = users[index];
+    const userName = targetUser?.name || 'this player';
     if (!confirm(`Are you sure you want to delete "${userName}"?`)) {
       return;
     }
+    if (targetUser && targetUser.id !== undefined) {
+      await deleteUserFromDB(targetUser.id);
+    }
     users.splice(index, 1);
-    saveUsers();
     showProfilesScreen();
   }
 
   function showCreateScreen() {
+    clearSelectedProfile();
     document.getElementById('player-name-input').value = '';
     selectedAvatar = AVATARS[0];
     const picker = document.getElementById('avatar-picker');
@@ -893,22 +1071,35 @@
     switchScreen('screen-create');
   }
 
-  function createProfile() {
+  async function createProfile() {
     const nameInput = document.getElementById('player-name-input').value.trim();
     if (!nameInput) {
       alert('Please enter your name!');
       return;
     }
-    const newUser = { name: nameInput, avatar: selectedAvatar, score1: 0, score2: 0, score3: 0 };
+    const newUser = {
+      name: nameInput,
+      avatar: selectedAvatar,
+      score1: 0,
+      score2: 0,
+      score3: 0,
+      lastWordId1: null,
+      lastWordId2: null,
+      lastWordId3: null
+    };
+    await putUserInDB(newUser);
     users.push(newUser);
-    saveUsers();
-    startGameForUser(users.length - 1);
+    pendingUserIndex = users.length - 1;
+    showProfilesScreen();
+    selectProfileForLevel(pendingUserIndex);
   }
 
   function exitToProfiles() {
     clearTimeout(hideTimer);
     clearInterval(barInterval);
+    clearTimeout(nextRoundTimer);
     isInputAllowed = false;
+    currentUser = null;
     showProfilesScreen();
   }
 
@@ -938,7 +1129,6 @@
   }
 
   function toggleKeyboard(show) {
-   // show=true;
     const drawer = document.getElementById('keyboard-drawer');
     if (show) {
       drawer.classList.add('open');
@@ -966,35 +1156,34 @@
   let isInputAllowed = false;
   let hideTimer = null;
   let barInterval = null;
-  let lastWordId = null;
-  let wordDeck = [];
+  let nextRoundTimer = null;
+  let isResumingSavedWord = false;
 
-  function shuffleArray(arr) {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
+  function getLastWordKey(level = currentLevel) {
+    return level === 1 ? 'lastWordId1' : level === 2 ? 'lastWordId2' : 'lastWordId3';
   }
 
-  function getNextWord(words, prevId) {
-    if (!words || words.length === 0) return null;
+  function getSequentialWord() {
+    if (!validWords || validWords.length === 0) return null;
 
-    const validIds = new Set(words.map(w => w.id));
-    wordDeck = wordDeck.filter(w => validIds.has(w.id));
+    const wordKey = getLastWordKey();
+    const savedId = currentUser?.[wordKey] ?? null;
 
-    if (wordDeck.length === 0) {
-      wordDeck = shuffleArray(words);
-      if (wordDeck.length > 1 && prevId !== null && wordDeck[0].id === prevId) {
-        const swapIndex = wordDeck.findIndex(w => w.id !== prevId);
-        if (swapIndex > 0) {
-          [wordDeck[0], wordDeck[swapIndex]] = [wordDeck[swapIndex], wordDeck[0]];
-        }
-      }
+    if (savedId === null) {
+      return validWords[0];
     }
 
-    return wordDeck.shift();
+    const savedIndex = validWords.findIndex(w => w.id === savedId);
+    if (savedIndex === -1) {
+      return validWords[0];
+    }
+
+    if (isResumingSavedWord) {
+      return validWords[savedIndex];
+    }
+
+    const nextIndex = (savedIndex + 1) % validWords.length;
+    return validWords[nextIndex];
   }
 
   function normalizeChar(ch) {
@@ -1002,18 +1191,12 @@
     return ch.toLowerCase();
   }
 
-  function setLevel(level) {
+  function startGameWithLevel(level) {
+    if (pendingUserIndex === null || !users[pendingUserIndex]) return;
+    currentUser = users[pendingUserIndex];
     currentLevel = level;
-    document.getElementById('lvl-btn-1').classList.toggle('active', level === 1);
-    document.getElementById('lvl-btn-2').classList.toggle('active', level === 2);
-    document.getElementById('lvl-btn-3').classList.toggle('active', level === 3);
-    clearTimeout(hideTimer);
-    clearInterval(barInterval);
-    nextRound();
-  }
+    isResumingSavedWord = true;
 
-  function startGameForUser(index) {
-    currentUser = users[index];
     document.getElementById('hud-avatar').textContent = currentUser.avatar;
     document.getElementById('hud-name').textContent = currentUser.name;
     updateScoreHUD();
@@ -1047,8 +1230,14 @@
       return;
     }
 
-    currentWordObj = getNextWord(validWords, lastWordId);
-    lastWordId = currentWordObj.id;
+    currentWordObj = getSequentialWord();
+    isResumingSavedWord = false;
+
+    if (currentUser && currentWordObj) {
+      const wordKey = getLastWordKey();
+      currentUser[wordKey] = currentWordObj.id;
+      saveUsers();
+    }
 
     firstWord = currentWordObj.english.split('/')[0].trim();
     targetWord = firstWord.toLowerCase().replace(/[.!?]$/, "");
@@ -1057,8 +1246,7 @@
 
     clearTimeout(hideTimer);
     clearInterval(barInterval);
-
-    //toggleKeyboard(false);
+    clearTimeout(nextRoundTimer);
     document.getElementById('card-emoji').textContent = currentWordObj.emoji;
     document.getElementById('card-sinhala').textContent = currentWordObj.sinhala;
 
@@ -1067,7 +1255,7 @@
     const timerBar = document.getElementById('timer-bar');
     const feedback = document.getElementById('feedback-msg');
     const soundBtn = document.getElementById('sound-btn');
-    
+
     renderSlots();
 
     if (currentLevel === 1) {
@@ -1099,7 +1287,6 @@
       }, 2000);
     } else if (currentLevel === 2) {
       englishEl.textContent = '';
-     // englishEl.style.display = 'none';
       englishEl.style.opacity = '0';
       timerWrap.style.visibility = 'hidden';
       feedback.style.color = '#2F2E41';
@@ -1112,7 +1299,6 @@
       toggleKeyboard(true);
     } else {
       englishEl.textContent = '';
-      //englishEl.style.display = 'none';
       englishEl.style.opacity = '0';
       timerWrap.style.visibility = 'hidden';
       feedback.style.color = '#2F2E41';
@@ -1183,7 +1369,8 @@
         feedback.style.color = '#6C63FF';
         feedback.textContent = '🎉 Fantastic! Next word coming...';
         speakCurrentWord();
-        setTimeout(nextRound, 2200);
+        clearTimeout(nextRoundTimer);
+        nextRoundTimer = setTimeout(nextRound, 2200);
       } else {
         highlightActiveSlot();
       }
@@ -1261,61 +1448,67 @@
   let milestoneResumeTimer = null;
 
   function checkMilestone(prevScore, newScore, level) {
-    const prevMilestone = Math.floor(prevScore / 100);
-    const newMilestone = Math.floor(newScore / 100);
+  const prevMilestone = Math.floor(prevScore / 100);
+  const newMilestone = Math.floor(newScore / 100);
 
-    if (newMilestone > prevMilestone && newScore >= 100) {
-      const reachedPoints = newMilestone * 100;
-      const levelLabel =
-        level === 1 ? `Level 1 ${BROWN_STAR_SVG}` :
-        level === 2 ? `Level 2 ${SILVER_STAR_SVG}` :
-        `Level 3 ${GOLD_STAR_SVG}`;
+  if (newMilestone > prevMilestone && newScore >= 100) {
+    const reachedPoints = newMilestone * 100;
+    const levelLabel =
+      level === 1 ? `Level 1 ${BROWN_STAR_SVG}` :
+      level === 2 ? `Level 2 ${SILVER_STAR_SVG}` :
+      `Level 3 ${GOLD_STAR_SVG}`;
 
-      if (currentIndex < targetWord.length) {
-        clearTimeout(hideTimer);
-        clearInterval(barInterval);
-      }
-      clearTimeout(milestoneResumeTimer);
-      isInputAllowed = false;
-      toggleKeyboard(false);
-
-      document.getElementById('milestone-title').textContent = `🎉 ${reachedPoints} Points Milestone!`;
-      document.getElementById('milestone-text').innerHTML =
-        `Awesome job, ${currentUser.name}! You reached ${reachedPoints} points in ${levelLabel}!`;
-      document.getElementById('milestone-modal').classList.add('open');
-
-      sfxWin();
-      fireConfetti();
-    }
-  }
-
-  function closeMilestoneModal() {
-    document.getElementById('milestone-modal').classList.remove('open');
+    clearTimeout(hideTimer);
+    clearInterval(barInterval);
+    clearTimeout(nextRoundTimer);
     clearTimeout(milestoneResumeTimer);
+    isInputAllowed = false;
+    toggleKeyboard(false);
 
-    if (!document.getElementById('screen-game').classList.contains('active')) {
-      return;
-    }
+    document.getElementById('milestone-title').textContent = `🎉 ${reachedPoints} Points Milestone!`;
+    document.getElementById('milestone-text').innerHTML =
+      `Awesome job, ${currentUser.name}! You reached ${reachedPoints} points in ${levelLabel}!`;
+    document.getElementById('milestone-modal').classList.add('open');
 
-    if (currentIndex >= targetWord.length) {
-      milestoneResumeTimer = setTimeout(() => {
-        if (document.getElementById('screen-game').classList.contains('active')) {
-          nextRound();
-        }
-      }, 600);
-      return;
-    }
-
-    isInputAllowed = true;
-    document.getElementById('feedback-msg').style.color = '#2F2E41';
-    document.getElementById('feedback-msg').textContent = 'Keep going! Finish the word! ✍️';
-    highlightActiveSlot();
-    toggleKeyboard(true);
+    sfxWin();
+    fireConfetti();
   }
+}
+
+function closeMilestoneModal() {
+  document.getElementById('milestone-modal').classList.remove('open');
+  clearTimeout(milestoneResumeTimer);
+  clearTimeout(nextRoundTimer);
+
+  if (!document.getElementById('screen-game').classList.contains('active')) {
+    return;
+  }
+
+  if (currentIndex >= targetWord.length) {
+    nextRoundTimer = setTimeout(() => {
+      if (document.getElementById('screen-game').classList.contains('active')) {
+        nextRound();
+      }
+    }, 600);
+    return;
+  }
+
+  isInputAllowed = true;
+  document.getElementById('feedback-msg').style.color = '#2F2E41';
+  document.getElementById('feedback-msg').textContent = 'Keep going! Finish the word! ✍️';
+  highlightActiveSlot();
+  toggleKeyboard(true);
+}
 
   // Initialize App
-  buildKeyboard();
-  showProfilesScreen();
+  async function initApp() {
+    buildKeyboard();
+    await openDatabase();
+    await loadUsers();
+    showProfilesScreen();
+  }
+
+  initApp();
 </script>
 </body>
 </html>
