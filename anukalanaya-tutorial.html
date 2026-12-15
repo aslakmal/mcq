@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>අනුකලනය (Integration) - සරල Sinhala Tutorial</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: rgba(30, 41, 59, 0.72);
+      --surface-solid: #1e293b;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --pink: #f472b6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans Sinhala', 'Iskoola Pota', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #172554, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.75;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.16));
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 32px 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+      line-height: 1.3;
+      margin-bottom: 10px;
+      background: linear-gradient(to right, #f8fafc, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 1.05rem;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    nav.toc a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+
+    nav.toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 26px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      color: #e2e8f0;
+      margin: 18px 0 8px;
+    }
+
+    p {
+      margin-bottom: 12px;
+      color: #e2e8f0;
+    }
+
+    .tip-box {
+      background: rgba(52, 211, 153, 0.1);
+      border-left: 4px solid var(--green);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+
+    .warn-box {
+      background: rgba(251, 191, 36, 0.1);
+      border-left: 4px solid var(--amber);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+
+    .math-block {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      font-size: 1.15rem;
+      color: #f8fafc;
+      overflow-x: auto;
+    }
+
+    .math-inline {
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #7dd3fc;
+      font-size: 1.05em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .example {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+
+    .example-title {
+      color: var(--accent-2);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    ul, ol {
+      padding-left: 22px;
+      margin-bottom: 12px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    /* Interactive Area Visualizer */
+    .interactive-panel {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .control-group {
+      background: rgba(30, 41, 59, 0.7);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    svg#riemannSvg {
+      width: 100%;
+      height: 260px;
+      background: #090d16;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    .stat-pill {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    /* Quiz Styling */
+    .quiz-item {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button.opt-btn {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    button.opt-btn:hover {
+      border-color: var(--accent);
+    }
+
+    button.opt-btn.correct {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: var(--green);
+      color: #a7f3d0;
+    }
+
+    button.opt-btn.wrong {
+      background: rgba(244, 114, 182, 0.2);
+      border-color: var(--pink);
+      color: #fbcfe8;
+    }
+
+    .feedback {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">G.C.E. A/L Combined Maths • Pure Maths</span>
+      <h1>අනුකලනය (Integration) — සරලවම මුල සිට</h1>
+      <p>බය නැතුව අනුකලනය ගොඩදාගන්න පුළුවන් විදිහට, කටපාඩම් නොකර තේරුම් ගන්න හදපු සරල සිංහල guide එක.</p>
+    </header>
+
+    <nav class="toc">
+      <a href="#intro">1. මොකක්ද මේ අනුකලනය?</a>
+      <a href="#why-c">2. ඇයි "+ C" දාන්නේ?</a>
+      <a href="#formulas">3. මූලික සූත්‍ර</a>
+      <a href="#methods">4. ප්‍රධාන ක්‍රම 3</a>
+      <a href="#definite">5. නිශ්චිත අනුකලනය (Interactive)</a>
+      <a href="#quiz">6. පොඩි Test එකක්</a>
+    </nav>
+
+    <!-- Section 1 -->
+    <section class="card" id="intro">
+      <h2>1. ඇත්තටම මොකක්ද මේ අනුකලනය (Integration) කියන්නේ?</h2>
+      <p>සරලවම කිව්වොත්, <strong>අනුකලනය කියන්නේ අවකලනයේ (Differentiation) අනිත් පැත්ත</strong>. හරියට එකතු කිරීමේ අනිත් පැත්ත අඩු කිරීම වගේ, ගුණ කිරීමේ අනිත් පැත්ත බෙදීම වගේ තමයි මේකත්.</p>
+      <p>අවකලනයේදී අපි කරන්නේ ශ්‍රිතයක් (function එකක්) දුන්නම ඒකේ අනුක්‍රමණය හොයන එකනේ. අනුකලනයේදී කරන්නේ <strong>අනුක්‍රමණය දුන්නම ආපහු මුල් ශ්‍රිතය හොයාගන්න එක</strong>.</p>
+
+      <div class="math-block">
+        අවකලනය: &nbsp; d/dx (x²) = 2x <br/>
+        අනුකලනය: &nbsp; ∫ 2x dx = x² + C
+      </div>
+
+      <p>අර දිගට ඇදිච්ච <strong>S</strong> අකුරක් වගේ තියෙන <span class="math-inline">∫</span> ලකුණට කියන්නේ <strong>Integral Sign</strong> එක කියලා. ඇත්තටම ඒක හැදිලා තියෙන්නේ <strong>Sum (එකතුව)</strong> කියන වචනයේ මුල් අකුරෙන්. පොඩි කෑලි ගොඩක් එකතු කරලා සම්පූර්ණ වර්ගඵලයක් හෝ පරිමාවක් හොයන නිසයි ඒ නම වැටිලා තියෙන්නේ.</p>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="card" id="why-c">
+      <h2>2. හැමතිස්සෙම අගට "+ C" දාන්නේ ඇයි?</h2>
+      <p>ගොඩක් අයට A/L වලදී ලකුණු කැපෙන තැනක් තමයි අන්තිමට <strong>+ C</strong> දාන්න අමතක වෙන එක. මේක නිකන් නීතියක් නිසා දාන එකක් නෙවෙයි, ඒකට හොඳ හේතුවක් තියෙනවා.</p>
+      <p>පොඩ්ඩක් මේ ටික අවකලනය කරලා බලන්න:</p>
+      <ul>
+        <li><span class="math-inline">d/dx (x² + 5) = 2x</span></li>
+        <li><span class="math-inline">d/dx (x² - 100) = 2x</span></li>
+        <li><span class="math-inline">d/dx (x² + 0) = 2x</span></li>
+      </ul>
+      <p>මේ තුනේම උත්තරේ <span class="math-inline">2x</span>! ඉතින් කවුරුහරි අපිට <span class="math-inline">2x</span> දීලා "මේක අවකලනය වෙන්න කලින් තිබ්බේ මොකක්ද?" කියලා ඇහුවොත්, අපි දන්නවා <span class="math-inline">x²</span> තිබුණා කියලා. හැබැයි අගට තිබුණ නියතය (5 ද, -100 ද, 0 ද කියලා) අපි හරියටම දන්නේ නෑ.</p>
+      <div class="tip-box">
+        <strong>Shortcut මතක තියාගන්න:</strong> අන්න ඒ නොදන්නා නියතය වෙනුවෙන් තමයි අපි <strong>+ C</strong> (අනුකලන නියතය / Constant of Integration) දාන්නේ.
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="card" id="formulas">
+      <h2>3. මුලින්ම දැනගන්න ඕන මූලික සූත්‍ර</h2>
+      <p>අවකලන සූත්‍ර ටික හොඳට පුළුවන් නම්, මේ ටික නිකන්ම මතක හිටිනවා.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ශ්‍රිතය (Function)</th>
+            <th>අනුකලනය (Integral)</th>
+            <th>සරල උදාහරණය</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="math-inline">∫ xⁿ dx</span> &nbsp;(n ≠ -1)</td>
+            <td><span class="math-inline">xⁿ⁺¹ / (n + 1) + C</span></td>
+            <td><span class="math-inline">∫ x³ dx = x⁴/4 + C</span></td>
+          </tr>
+          <tr>
+            <td><span class="math-inline">∫ (1/x) dx</span></td>
+            <td><span class="math-inline">ln|x| + C</span></td>
+            <td><span class="math-inline">∫ (5/x) dx = 5 ln|x| + C</span></td>
+          </tr>
+          <tr>
+            <td><span class="math-inline">∫ eˣ dx</span></td>
+            <td><span class="math-inline">eˣ + C</span></td>
+            <td><span class="math-inline">∫ e³ˣ dx = (e³ˣ)/3 + C</span></td>
+          </tr>
+          <tr>
+            <td><span class="math-inline">∫ cos x dx</span></td>
+            <td><span class="math-inline">sin x + C</span></td>
+            <td><span class="math-inline">∫ cos 2x dx = (sin 2x)/2 + C</span></td>
+          </tr>
+          <tr>
+            <td><span class="math-inline">∫ sin x dx</span></td>
+            <td><span class="math-inline">-cos x + C</span></td>
+            <td><span class="math-inline">∫ sin 4x dx = -(cos 4x)/4 + C</span></td>
+          </tr>
+          <tr>
+            <td><span class="math-inline">∫ sec² x dx</span></td>
+            <td><span class="math-inline">tan x + C</span></td>
+            <td><span class="math-inline">∫ sec² 3x dx = (tan 3x)/3 + C</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="warn-box">
+        <strong>පොඩි Trick එකක්:</strong> <span class="math-inline">x</span> වෙනුවට <span class="math-inline">(ax + b)</span> වගේ ඒකජ ප්‍රකාශනයක් තිබුණොත්, සාමාන්‍ය විදිහට අනුකලනය කරලා <span class="math-inline">x</span> ගේ සංගුණකයෙන් (<span class="math-inline">a</span> වලින්) බෙදන්න අමතක කරන්න එපා!
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="card" id="methods">
+      <h2>4. විභාගෙට එන ප්‍රධාන ක්‍රම 3</h2>
+      <p>අවකලනය වගේ එක සූත්‍රයක් දාලා හැම ගාණම හදන්න බෑ. ගාණ දැක්ක ගමන් "මේකට ගැළපෙන්නේ මොන ක්‍රමයද?" කියලා අඳුරගන්න එක තමයි වැදගත්ම.</p>
+
+      <h3>ක්‍රමය 1: ආදේශ ක්‍රමය (Integration by Substitution)</h3>
+      <p>ගාණ ඇතුළේ එක කොටසක අවකලන සංගුණකය ඒ ගාණෙම තව තැනක ගුණ වෙලා තියෙනවා පේනවා නම්, ඒ කොටසට <span class="math-inline">u</span> කියලා ආදේශ කරන්න.</p>
+      <div class="example">
+        <div class="example-title">උදාහරණය: ∫ 2x · cos(x²) dx</div>
+        <p>බලන්න, <span class="math-inline">x²</span> අවකලනය කළාම <span class="math-inline">2x</span> එනවා. ඒක එළියේ තියෙනවා!</p>
+        <p>1. <span class="math-inline">u = x²</span> ලෙස ගනිමු. එවිට <span class="math-inline">du/dx = 2x</span> → <span class="math-inline">du = 2x dx</span></p>
+        <p>2. දැන් ගාණ මාරු වෙනවා: <span class="math-inline">∫ cos(u) du = sin(u) + C</span></p>
+        <p>3. ආපහු <span class="math-inline">u</span> වෙනුවට <span class="math-inline">x²</span> දාන්න: <strong>sin(x²) + C</strong></p>
+      </div>
+
+      <h3>ක්‍රමය 2: කොටස් වශයෙන් අනුකලනය (Integration by Parts)</h3>
+      <p>එකිනෙකට සම්බන්ධයක් නැති ශ්‍රිත දෙකක් ගුණ වෙලා තියෙනවා නම් (උදා: <span class="math-inline">x · eˣ</span> හෝ <span class="math-inline">x · sin x</span>) මේ සූත්‍රය දාන්න:</p>
+      <div class="math-block">
+        ∫ u · (dv/dx) dx = u·v − ∫ v · (du/dx) dx
+      </div>
+      <div class="tip-box">
+        <strong>LIATE නීතිය:</strong> මොකක්ද <span class="math-inline">u</span> විදිහට තෝරගන්නේ කියලා හිතාගන්න බැරි නම් <strong>L - I - A - T - E</strong> පිළිවෙළ බලන්න:<br/>
+        <strong>L</strong>ogarithmic (ln x) → <strong>I</strong>nverse trig (sin⁻¹x) → <strong>A</strong>lgebraic (x, x²) → <strong>T</strong>rigonometric (sin x, cos x) → <strong>E</strong>xponential (eˣ).<br/>
+        මුලින්ම එන එක <span class="math-inline">u</span> විදිහට ගන්න!
+      </div>
+
+      <h3>ක්‍රමය 3: භාගික භාග (Partial Fractions)</h3>
+      <p>හරයේ (denominator එකේ) සාධක වලට කඩන්න පුළුවන් බහුපද ශ්‍රිතයක් තියෙනවා නම්, මුලින්ම ඒක පොඩි භාග වලට වෙන් කරලා ඊට පස්සේ <span class="math-inline">ln</span> සූත්‍රයෙන් අනුකලනය කරන්න.</p>
+      <div class="math-block">
+        1 / [(x - 1)(x + 2)] &nbsp;=&nbsp; A / (x - 1) + B / (x + 2)
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="card" id="definite">
+      <h2>5. නිශ්චිත අනුකලනය සහ වර්ගඵලය (Interactive Demo)</h2>
+      <p>නිශ්චිත අනුකලනයේදී (Definite Integration) සීමාවන් දෙකක් (<span class="math-inline">a</span> සහ <span class="math-inline">b</span>) දෙනවා. එතකොට <strong>+ C</strong> කැපිලා ගිහින් නිශ්චිත සංඛ්‍යාත්මක අගයක් එනවා. ජ්‍යාමිතිකව ඒකෙන් ලැබෙන්නේ <strong>වක්‍රය යට වර්ගඵලය</strong>.</p>
+      <p>පහළ තියෙන slider එක එහා මෙහා කරලා බලන්න, කොටු ගණන (<span class="math-inline">n</span>) වැඩි කරද්දී කොටු වල වර්ගඵල එකතුව ඇත්තම වර්ගඵලයට කිට්ටු වෙන හැටි:</p>
+
+      <div class="interactive-panel">
+        <div class="controls">
+          <div class="control-group">
+            <label><span>කොටු ගණන (n):</span> <strong id="nVal">6</strong></label>
+            <input type="range" id="nSlider" min="2" max="40" value="6" />
+          </div>
+          <div class="control-group">
+            <label><span>ඉහළ සීමාව (b):</span> <strong id="bVal">3.0</strong></label>
+            <input type="range" id="bSlider" min="1" max="4" step="0.5" value="3" />
+          </div>
+        </div>
+
+        <svg id="riemannSvg" viewBox="0 0 600 260"></svg>
+
+        <div class="stats-bar">
+          <div class="stat-pill">ශ්‍රිතය: <strong>y = x²</strong> (0 සිට b දක්වා)</div>
+          <div class="stat-pill">කොටු වල එකතුව: <strong id="approxArea">0</strong></div>
+          <div class="stat-pill" style="border-color: var(--green);">නිවැරදි අනුකල අගය (b³/3): <strong id="exactArea">0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="card" id="quiz">
+      <h2>6. පොඩි Self-Check Test එකක්</h2>
+      <p>තේරුණාද බලන්න පහළ තියෙන ප්‍රශ්න 3 ට උත්තර දීලා බලන්න:</p>
+
+      <div class="quiz-item" data-answer="1">
+        <div><strong>1. <span class="math-inline">∫ (6x² + 4) dx</span> හි අගය කුමක්ද?</strong></div>
+        <div class="quiz-options">
+          <button class="opt-btn" onclick="checkQuiz(this, 0)">12x + C</button>
+          <button class="opt-btn" onclick="checkQuiz(this, 1)">2x³ + 4x + C</button>
+          <button class="opt-btn" onclick="checkQuiz(this, 2)">6x³ + 4x + C</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="quiz-item" data-answer="2">
+        <div><strong>2. <span class="math-inline">∫ sin(3x) dx</span> හි අගය කුමක්ද?</strong></div>
+        <div class="quiz-options">
+          <button class="opt-btn" onclick="checkQuiz(this, 0)">3 cos(3x) + C</button>
+          <button class="opt-btn" onclick="checkQuiz(this, 1)">(1/3) cos(3x) + C</button>
+          <button class="opt-btn" onclick="checkQuiz(this, 2)">-(1/3) cos(3x) + C</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="quiz-item" data-answer="0">
+        <div><strong>3. <span class="math-inline">∫ x · eˣ dx</span> හදන්න වඩාත්ම සුදුසු ක්‍රමය මොකක්ද?</strong></div>
+        <div class="quiz-options">
+          <button class="opt-btn" onclick="checkQuiz(this, 0)">කොටස් වශයෙන් අනුකලනය (By Parts)</button>
+          <button class="opt-btn" onclick="checkQuiz(this, 1)">භාගික භාග (Partial Fractions)</button>
+          <button class="opt-btn" onclick="checkQuiz(this, 2)">කෙළින්ම බල සූත්‍රය</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <footer>
+      G.C.E. A/L Combined Mathematics — අනුකලනය (Integration) සරල අත්වැල
+    </footer>
+  </div>
+
+  <script>
+    // Interactive Riemann Sum Visualizer for y = x^2
+    const svg = document.getElementById('riemannSvg');
+    const nSlider = document.getElementById('nSlider');
+    const bSlider = document.getElementById('bSlider');
+    const nVal = document.getElementById('nVal');
+    const bVal = document.getElementById('bVal');
+    const approxAreaEl = document.getElementById('approxArea');
+    const exactAreaEl = document.getElementById('exactArea');
+
+    function drawPlot() {
+      const n = parseInt(nSlider.value, 10);
+      const b = parseFloat(bSlider.value);
+      nVal.textContent = n;
+      bVal.textContent = b.toFixed(1);
+
+      const width = 600;
+      const height = 260;
+      const padLeft = 45;
+      const padBottom = 30;
+      const padTop = 20;
+      const padRight = 25;
+
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const maxX = 4.2;
+      const maxY = 17.5; // 4^2 = 16
+
+      const toSvgX = (x) => padLeft + (x / maxX) * plotW;
+      const toSvgY = (y) => height - padBottom - (y / maxY) * plotH;
+
+      let html = '';
+
+      // Grid lines
+      for (let gx = 1; gx <= 4; gx++) {
+        const sx = toSvgX(gx);
+        html += `<line x1="${sx}" y1="${padTop}" x2="${sx}" y2="${height - padBottom}" stroke="#1e293b" stroke-width="1"/>`;
+        html += `<text x="${sx}" y="${height - 10}" fill="#94a3b8" font-size="12" text-anchor="middle">${gx}</text>`;
+      }
+
+      // Riemann rectangles (Midpoint rule for visual clarity)
+      const dx = b / n;
+      let sum = 0;
+      for (let i = 0; i < n; i++) {
+        const xLeft = i * dx;
+        const xMid = xLeft + dx / 2;
+        const hVal = xMid * xMid;
+        sum += hVal * dx;
+
+        const rx = toSvgX(xLeft);
+        const rw = (dx / maxX) * plotW;
+        const ry = toSvgY(hVal);
+        const rh = (hVal / maxY) * plotH;
+
+        html += `<rect x="${rx}" y="${ry}" width="${Math.max(rw - 1, 1)}" height="${rh}" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1"/>`;
+      }
+
+      // Axes
+      html += `<line x1="${padLeft}" y1="${height - padBottom}" x2="${width - padRight}" y2="${height - padBottom}" stroke="#64748b" stroke-width="1.5"/>`;
+      html += `<line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${height - padBottom}" stroke="#64748b" stroke-width="1.5"/>`;
+
+      // Curve y = x^2
+      let pathD = `M ${toSvgX(0)} ${toSvgY(0)}`;
+      for (let x = 0.05; x <= maxX; x += 0.05) {
+        pathD += ` L ${toSvgX(x)} ${toSvgY(x * x)}`;
+      }
+      html += `<path d="${pathD}" fill="none" stroke="#34d399" stroke-width="2.5"/>`;
+
+      svg.innerHTML = html;
+
+      const exact = (b * b * b) / 3;
+      approxAreaEl.textContent = sum.toFixed(3);
+      exactAreaEl.textContent = exact.toFixed(3);
+    }
+
+    nSlider.addEventListener('input', drawPlot);
+    bSlider.addEventListener('input', drawPlot);
+    drawPlot();
+
+    // Quiz Handler
+    function checkQuiz(btn, selectedIdx) {
+      const card = btn.closest('.quiz-item');
+      const correctIdx = parseInt(card.dataset.answer, 10);
+      const buttons = card.querySelectorAll('.opt-btn');
+      const feedback = card.querySelector('.feedback');
+
+      buttons.forEach((b, idx) => {
+        b.classList.remove('correct', 'wrong');
+        if (idx === correctIdx) b.classList.add('correct');
+      });
+
+      if (selectedIdx === correctIdx) {
+        feedback.textContent = 'නියමයි! උත්තරේ හරි. 🎉';
+        feedback.style.color = '#34d399';
+      } else {
+        btn.classList.add('wrong');
+        feedback.textContent = 'පොඩ්ඩක් ආයෙත් බලන්න! කොළ පාටින් තියෙන්නේ හරි උත්තරේ.';
+        feedback.style.color = '#f472b6';
+      }
+    }
+  </script>
+</body>
+</html>
