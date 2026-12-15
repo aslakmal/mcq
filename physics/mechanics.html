@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Study Guide: Classical Mechanics</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #222;
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h1 {
+            color: #0f172a;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #1e3a8a;
+            margin-top: 32px;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #334155;
+            margin-top: 20px;
+        }
+        .concept-box {
+            background-color: #f8fafc;
+            border-left: 4px solid #2563eb;
+            padding: 12px 18px;
+            margin: 15px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+        }
+        code {
+            background-color: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Courier New", Courier, monospace;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Physics Topic 1: Classical Mechanics</h1>
+        <p><strong>Overview:</strong> Classical mechanics is the branch of physics that deals with the motion of macroscopic objects under the influence of forces. It is divided into kinematics (describing motion) and dynamics (explaining the causes of motion).</p>
+    </header>
+
+    <main>
+        <section id="kinematics">
+            <h2>1. Kinematics (Describing Motion)</h2>
+            <p>Kinematics describes how objects move using position, displacement, velocity, and acceleration without considering the forces that cause the motion.</p>
+            
+            <ul>
+                <li><strong>Scalars vs. Vectors:</strong> Scalars have magnitude only (distance, speed, time, mass). Vectors have both magnitude and direction (displacement, velocity, acceleration, force).</li>
+                <li><strong>Displacement (&Delta;x):</strong> The shortest straight-line change in position from start to finish (measured in meters, <code>m</code>).</li>
+                <li><strong>Velocity (v):</strong> The rate of change of displacement over time (measured in <code>m/s</code>).</li>
+                <li><strong>Acceleration (a):</strong> The rate of change of velocity over time (measured in <code>m/s²</code>).</li>
+            </ul>
+
+            <div class="concept-box">
+                <strong>Key Kinematic Equations (For Constant Acceleration):</strong>
+                <ul>
+                    <li><code>v = v₀ + at</code> (Velocity as a function of time)</li>
+                    <li><code>&Delta;x = v₀t + ½at²</code> (Displacement as a function of time)</li>
+                    <li><code>v² = v₀² + 2a&Delta;x</code> (Velocity as a function of displacement)</li>
+                    <li><code>&Delta;x = ½(v + v₀)t</code> (Average velocity equation)</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="newtons-laws">
+            <h2>2. Dynamics and Newton's Laws of Motion</h2>
+            <p>Dynamics examines the relationship between motion and the forces acting on a body, governed by Sir Isaac Newton's three laws of motion.</p>
+
+            <h3>Newton's First Law (Law of Inertia)</h3>
+            <p>An object at rest remains at rest, and an object in motion continues in motion with constant velocity, unless acted upon by a net external force. <strong>Inertia</strong> is an object's resistance to changes in its state of motion and is directly proportional to its mass.</p>
+
+            <h3>Newton's Second Law (F = ma)</h3>
+            <p>The acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass: <code>F_net = ma</code>. Force is measured in Newtons (<code>1 N = 1 kg·m/s²</code>).</p>
+
+            <h3>Newton's Third Law (Action-Reaction)</h3>
+            <p>For every action force, there is an equal and opposite reaction force: <code>F_AB = -F_BA</code>. These forces always act on two different objects.</p>
+
+            <h3>Common Forces in Mechanics</h3>
+            <ul>
+                <li><strong>Weight (W or F_g):</strong> Gravitational pull on an object (<code>W = mg</code>, where <code>g &approx; 9.81 m/s²</code> on Earth).</li>
+                <li><strong>Normal Force (F_N):</strong> Support force exerted perpendicular to a contact surface.</li>
+                <li><strong>Friction Force (f):</strong> Force opposing relative motion between surfaces. Static friction (<code>f_s &le; &mu;_s F_N</code>) prevents motion; kinetic friction (<code>f_k = &mu;_k F_N</code>) opposes ongoing motion.</li>
+            </ul>
+        </section>
+
+        <section id="work-energy">
+            <h2>3. Work, Energy, and Power</h2>
+            <p>Energy approaches allow us to solve complex mechanics problems without tracking forces at every instant.</p>
+
+            <ul>
+                <li><strong>Work (W):</strong> Energy transferred when a force moves an object over a displacement: <code>W = F · d · cos(&theta;)</code>. Measured in Joules (<code>J</code>).</li>
+                <li><strong>Kinetic Energy (KE):</strong> Energy of motion: <code>KE = ½mv²</code>.</li>
+                <li><strong>Gravitational Potential Energy (PE_g):</strong> Stored energy due to height: <code>PE_g = mgh</code>.</li>
+                <li><strong>Elastic Potential Energy (PE_s):</strong> Stored energy in a stretched or compressed spring: <code>PE_s = ½kx²</code> (where <code>k</code> is the spring constant).</li>
+                <li><strong>Work-Energy Theorem:</strong> The net work done on an object equals its change in kinetic energy: <code>W_net = &Delta;KE</code>.</li>
+                <li><strong>Conservation of Mechanical Energy:</strong> In the absence of non-conservative forces (like friction), total mechanical energy remains constant: <code>KE_i + PE_i = KE_f + PE_f</code>.</li>
+                <li><strong>Power (P):</strong> The rate at which work is done or energy is transferred: <code>P = W / t = F · v</code>. Measured in Watts (<code>1 W = 1 J/s</code>).</li>
+            </ul>
+        </section>
+
+        <section id="momentum">
+            <h2>4. Linear Momentum and Collisions</h2>
+            <ul>
+                <li><strong>Linear Momentum (p):</strong> The product of an object's mass and velocity: <code>p = mv</code> (measured in <code>kg·m/s</code>).</li>
+                <li><strong>Impulse (J):</strong> The change in momentum caused by a force acting over a time interval: <code>J = F_avg &Delta;t = &Delta;p</code>.</li>
+                <li><strong>Conservation of Momentum:</strong> If the net external force on a system is zero, total momentum before a collision equals total momentum after: <code>m₁v₁_i + m₂v₂_i = m₁v₁_f + m₂v₂_f</code>.</li>
+                <li><strong>Elastic vs. Inelastic Collisions:</strong> Both conserve momentum. <em>Elastic collisions</em> also conserve kinetic energy (objects bounce cleanly). <em>Inelastic collisions</em> lose kinetic energy to heat or deformation (in a <em>perfectly inelastic</em> collision, objects stick together).</li>
+            </ul>
+        </section>
+
+        <section id="circular-rotational">
+            <h2>5. Circular and Rotational Motion</h2>
+            <p>Objects moving in circles or spinning around an axis follow rotational analogs to linear mechanics.</p>
+            <ul>
+                <li><strong>Centripetal Acceleration (a_c):</strong> Acceleration directed toward the center of a circular path: <code>a_c = v² / r</code>.</li>
+                <li><strong>Centripetal Force (F_c):</strong> Net inward force required to maintain circular motion: <code>F_c = mv² / r</code>.</li>
+                <li><strong>Torque (&tau;):</strong> The rotational equivalent of force that causes angular acceleration: <code>&tau; = r · F · sin(&theta;)</code>.</li>
+                <li><strong>Moment of Inertia (I):</strong> Rotational inertia depending on mass distribution (<code>I = &Sigma;mr²</code>).</li>
+                <li><strong>Newton's Second Law for Rotation:</strong> <code>&tau;_net = I&alpha;</code> (where <code>&alpha;</code> is angular acceleration).</li>
+                <li><strong>Angular Momentum (L):</strong> <code>L = I&omega;</code> (conserved when net external torque is zero).</li>
+            </ul>
+        </section>
+
+        <section id="summary-table">
+            <h2>6. Quick Reference: Linear vs. Rotational Equivalents</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Concept</th>
+                        <th>Linear Quantity</th>
+                        <th>Rotational Analog</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Position / Displacement</td>
+                        <td><code>x</code> (meters)</td>
+                        <td><code>&theta;</code> (radians)</td>
+                    </tr>
+                    <tr>
+                        <td>Velocity</td>
+                        <td><code>v</code> (m/s)</td>
+                        <td><code>&omega;</code> (rad/s)</td>
+                    </tr>
+                    <tr>
+                        <td>Acceleration</td>
+                        <td><code>a</code> (m/s²)</td>
+                        <td><code>&alpha;</code> (rad/s²)</td>
+                    </tr>
+                    <tr>
+                        <td>Inertia</td>
+                        <td>Mass <code>m</code> (kg)</td>
+                        <td>Moment of Inertia <code>I</code> (kg·m²)</td>
+                    </tr>
+                    <tr>
+                        <td>Cause of Acceleration</td>
+                        <td>Force <code>F = ma</code></td>
+                        <td>Torque <code>&tau; = I&alpha;</code></td>
+                    </tr>
+                    <tr>
+                        <td>Kinetic Energy</td>
+                        <td><code>KE = ½mv²</code></td>
+                        <td><code>KE_rot = ½I&omega;²</code></td>
+                    </tr>
+                    <tr>
+                        <td>Momentum</td>
+                        <td><code>p = mv</code></td>
+                        <td><code>L = I&omega;</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+</body>
+</html>
