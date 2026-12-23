@@ -558,10 +558,11 @@ async function initExamChartView(examData = {}) {
   const getSelectedKeys = () =>
     [...listEl.querySelectorAll('input[type="checkbox"]:checked')].map(b => b.value);
 
-  const syncChart = () => {
-    const selectedKeys = getSelectedKeys();
-    renderExamChart(examData, selectedKeys, schoolData);
-  };
+    const syncChart = async () => {
+      const selectedKeys = getSelectedKeys();
+      syncSwatchColors(listEl, selectedKeys, EXAM_COLOR_PALETTE);
+      await renderExamChart(examData, selectedKeys, schoolData);
+    };
 
   availableEntries.forEach(([semKey, semLabel], idx) => {
     const id = `exam-opt-${semKey}`;
@@ -723,4 +724,36 @@ function splitLabelByGrapheme(label, maxLength = 6) {
 
   const mid = Math.floor(clusters.length / 2);
   return [clusters.slice(0, mid).join(''), clusters.slice(mid).join('')];
+}
+
+function syncSwatchColors(listEl, activeKeys, colorPalette) {
+  const swatchesByKey = new Map();
+
+  // Map each rendered dataset (in the same order as renderExamChart) to its palette
+  let colorIndex = 0;
+  activeKeys.forEach((semKey) => {
+    const checkbox = listEl.querySelector(`input[type="checkbox"][value="${CSS.escape(semKey)}"]`);
+    if (!checkbox || !checkbox.checked) return;
+
+    const palette = colorPalette[colorIndex % colorPalette.length];
+    swatchesByKey.set(semKey, palette);
+    colorIndex++;
+  });
+
+  // Update every checkbox swatch to match (or dim unselected ones)
+  listEl.querySelectorAll('label').forEach((label) => {
+    const checkbox = label.querySelector('input[type="checkbox"]');
+    const swatch = checkbox?.nextElementSibling;
+    if (!checkbox || !swatch) return;
+
+    const palette = swatchesByKey.get(checkbox.value);
+    if (palette) {
+      swatch.style.background = palette.start;
+      label.style.setProperty('--swatch-start', palette.start);
+      label.style.setProperty('--swatch-end', palette.end);
+      swatch.style.opacity = '1';
+    } else {
+      swatch.style.opacity = '0.35';
+    }
+  });
 }
