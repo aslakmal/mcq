@@ -10,8 +10,8 @@
 
 
   <link rel="stylesheet" href="css/students.css?x9">
-  <link rel="stylesheet" href="css/id_templates.css?xee9">
-  <link rel="stylesheet" href="css/studentData.css?x9">
+  <link rel="stylesheet" href="css/id_templates.css?x9">
+  <link rel="stylesheet" href="css/studentData.css?xd9">
  
 </head>
 
@@ -286,11 +286,16 @@
     <h3 style="color: #2d3748; font-size: 1.1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">
       Exam Performance
     </h3>
-
-    <!-- Chart Canvas Container -->
-    <div class="popup-chart-container">
-      <canvas id="popupScoresChart"></canvas>
+    <div id="examChartWrapper">
+      <div id="examTitleCheckboxes"></div>
+      <div id="examChartContainer" style="height: 420px;">
+        <canvas id="popupScoresChart"></canvas>
+      </div>
     </div>
+    <!-- Chart Canvas Container -->
+   <!-- <div class="popup-chart-container">
+      <canvas id="popupScoresChart"></canvas>
+    </div>-->
   </div>
 </div>
 
@@ -300,8 +305,8 @@
   <script src="sync.js?x9"></script>
   <script src="js/id_manager.js?xd9"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="js/students.js?klk"></script>
-  <script src="js/studentData.js?x9l"></script>
+  <script src="js/students.js?www"></script>
+  <script src="js/studentData.js?xd9"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
  </body>
