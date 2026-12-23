@@ -84,7 +84,8 @@ async function openDetails(studentId, schoolId, local = true) {
     if (student) {
 
       renderPersonalData(student);
-      renderExamChart(student.exam || {});
+      initExamChartView(student.exam || {})
+     // renderExamChart(student.exam || {});
     } else {
       alert("Student record not found.");
       closeDetails();
@@ -313,7 +314,7 @@ const cardHtml = `
   });
 }
 
-async function renderExamChart(examData = {}) {
+async function renderExamChart2(examData = {}) {
   const subjectIdsSet = new Set();
   const schoolData = await getSetting();
 
@@ -467,6 +468,7 @@ async function renderExamChart(examData = {}) {
     }
   });
 }
+
 async function saveStudentToIndexedDB(studentData, profileUrl) {
   if (!studentData) return;
 
@@ -506,4 +508,219 @@ async function saveStudentToIndexedDB(studentData, profileUrl) {
 
     request.onerror = (err) => reject(err.target.error);
   });
+}
+
+
+
+const MAX_DEFAULT_EXAMS = 3;
+
+const EXAM_COLOR_PALETTE = [
+  { start: '#3b82f6', end: '#1d4ed8' },
+  { start: '#22c55e', end: '#15803d' },
+  { start: '#f97316', end: '#c2410c' },
+  { start: '#14b8a6', end: '#0f766e' },
+  { start: '#ef4444', end: '#b91c1c' },
+  { start: '#a855f7', end: '#7e22ce' },
+  { start: '#ec4899', end: '#be185d' },
+  { start: '#1e3a8a', end: '#0f172a' },
+  { start: '#78716c', end: '#44403c' },
+  { start: '#831843', end: '#500724' }
+];
+
+function getAvailableExamTypes(examData = {}, examTypes = {}) {
+  return Object.entries(examTypes).filter(([semKey]) => {
+    const semesterObj = examData?.[semKey];
+    if (!semesterObj || typeof semesterObj !== 'object') return false;
+
+    return Object.values(semesterObj).some(
+      val => val !== undefined && val !== null && val !== '' && !Number.isNaN(Number(val))
+    );
+  });
+}
+
+async function initExamChartView(examData = {}) {
+  const schoolData = await getSetting();
+  const examTypes = schoolData?.exams?.types || {};
+  const availableEntries = getAvailableExamTypes(examData, examTypes);
+  const listEl = document.getElementById('examTitleCheckboxes');
+
+  listEl.innerHTML = '';
+
+  if (availableEntries.length === 0) {
+    if (detailsChartInstance) {
+      detailsChartInstance.destroy();
+      detailsChartInstance = null;
+    }
+    listEl.innerHTML = '<p>No exam scores available.</p>';
+    return;
+  }
+
+  const getSelectedKeys = () =>
+    [...listEl.querySelectorAll('input[type="checkbox"]:checked')].map(b => b.value);
+
+  const syncChart = () => {
+    const selectedKeys = getSelectedKeys();
+    renderExamChart(examData, selectedKeys, schoolData);
+  };
+
+  availableEntries.forEach(([semKey, semLabel], idx) => {
+    const id = `exam-opt-${semKey}`;
+    const palette = EXAM_COLOR_PALETTE[idx % EXAM_COLOR_PALETTE.length];
+
+    const label = document.createElement('label');
+    label.htmlFor = id;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = id;
+    checkbox.value = semKey;
+    checkbox.checked = idx < MAX_DEFAULT_EXAMS; // Up to 3 checked by default
+
+    checkbox.addEventListener('change', (e) => {
+      const checkedBoxes = [...listEl.querySelectorAll('input[type="checkbox"]:checked')];
+
+      // Prevent unchecking the last remaining title so the chart isn't left blank
+      if (checkedBoxes.length === 0) {
+        e.target.checked = true;
+        return;
+      }
+
+      syncChart();
+    });
+
+    const swatch = document.createElement('span');
+    swatch.style.background = palette.start;
+    swatch.style.display = 'inline-block';
+    swatch.style.width = '20px';
+    swatch.style.height = '20px';
+    swatch.style.borderRadius = '2px';
+    swatch.style.marginRight = '6px';
+
+    const text = document.createElement('span');
+    text.textContent = semLabel;
+
+    label.append(checkbox, swatch, text);
+    listEl.appendChild(label);
+  });
+
+  await renderExamChart(examData, getSelectedKeys(), schoolData);
+}
+
+async function renderExamChart(examData = {}, selectedSemKeys = null, cachedSchoolData = null) {
+  const schoolData = cachedSchoolData || (await getSetting());
+  const examTypes = schoolData?.exams?.types || {};
+  const examSubjects = schoolData?.exams?.subjects || {};
+
+  const activeKeys = Array.isArray(selectedSemKeys)
+    ? selectedSemKeys.filter(key => key in examTypes)
+    : Object.keys(examTypes).slice(0, MAX_DEFAULT_EXAMS);
+
+  const subjectIdsSet = new Set();
+  activeKeys.forEach(semKey => {
+    const semesterObj = examData?.[semKey];
+    if (semesterObj && typeof semesterObj === 'object') {
+      Object.keys(semesterObj).forEach(subId => subjectIdsSet.add(String(subId)));
+    }
+  });
+
+  const subjectList = Array.from(subjectIdsSet);
+  const labels = subjectList.map(id => examSubjects[id] || `Subject ${id}`);
+
+  const getScore = (semKey, subId) => {
+    const score = examData?.[semKey]?.[subId] ?? examData?.[semKey]?.[Number(subId)];
+    return score !== undefined && score !== null && score !== '' ? Number(score) : '';
+  };
+
+  const canvas = document.getElementById('popupScoresChart');
+  const ctx = canvas.getContext('2d');
+
+  const createGradient = (colorStart, colorEnd) => {
+    const width = canvas.clientWidth || canvas.width || 300;
+    const gradient = ctx.createLinearGradient(0, 0, width, 0);
+    gradient.addColorStop(0, colorStart);
+    gradient.addColorStop(1, colorEnd);
+    return gradient;
+  };
+
+  const datasets = [];
+  let colorIndex = 0;
+
+  activeKeys.forEach(semKey => {
+    const semLabel = examTypes[semKey];
+    const scores = subjectList.map(id => getScore(semKey, id));
+    if (!scores.some(score => score !== '')) return;
+
+    const palette = EXAM_COLOR_PALETTE[colorIndex % EXAM_COLOR_PALETTE.length];
+    datasets.push({
+      label: semLabel,
+      data: scores,
+      backgroundColor: createGradient(palette.start, palette.end),
+      borderRadius: 1,
+      borderSkipped: false
+    });
+    colorIndex++;
+  });
+
+  if (detailsChartInstance) {
+    detailsChartInstance.destroy();
+  }
+
+  detailsChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets },
+    plugins: [inlineScorePlugin],
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          beginAtZero: true,
+          max: 100,
+          title: { display: true, text: 'Marks' }
+        },
+        y: {
+          categoryPercentage: 1.0,
+          barPercentage: 0.9,
+          ticks: {
+            autoSkip: false,
+            font: { size: 11 },
+            callback: function (value) {
+              return splitLabelByGrapheme(this.getLabelForValue(value), 6);
+            }
+          },
+          grid: {
+            display: true,
+            drawBorder: false,
+            color: 'rgba(200, 200, 200)'
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          enabled: true,
+          callbacks: {
+            title: (context) => labels[context[0].dataIndex]
+          }
+        }
+      }
+    }
+  });
+}
+
+function splitLabelByGrapheme(label, maxLength = 6) {
+  if (!label || label.length <= maxLength) return label;
+
+  const clusters =
+    typeof Intl !== 'undefined' && Intl.Segmenter
+      ? Array.from(new Intl.Segmenter('si', { granularity: 'grapheme' }).segment(label), s => s.segment)
+      : Array.from(label);
+
+  if (clusters.length <= 3) return label;
+
+  const mid = Math.floor(clusters.length / 2);
+  return [clusters.slice(0, mid).join(''), clusters.slice(mid).join('')];
 }
