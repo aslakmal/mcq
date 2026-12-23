@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="si">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>වර්ගමූලය සෙවීම - පාසල් වගු ක්‍රමය (දශම සංඛ්‍යා සහිතව)</title>
+    <style>
+        :root {
+            --cabinet-bg: #1e293b;
+            --screen-bg: #f8fafc;
+            --ladder-bg: #0f2942;
+            --ladder-bg-2: #0a1d30;
+            --primary: #4f46e5;
+            --primary-3d: #3730a3;
+            --gold: #f59e0b;
+            --gold-3d: #b45309;
+            --next-bg: #10b981;
+            --next-3d: #047857;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --digit-w: 17px;
+            --dot-w: 10px;
+            --pair-gap: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans Sinhala', 'Iskoola Pota', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #3b82f6 0%, #1d4ed8 45%, #1e1b4b 100%);
+            color: var(--text-main);
+            padding: 18px 12px 36px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .game-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1060px;
+            margin: 0 auto;
+            background: var(--cabinet-bg);
+            border: 4px solid #475569;
+            border-radius: 26px;
+            padding: 16px;
+            box-shadow:
+                0 20px 45px rgba(15, 23, 42, 0.55),
+                inset 0 2px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .hud-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            border: 2px solid #334155;
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            color: #ffffff;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .game-icon {
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #1e1b4b;
+            box-shadow: 0 4px 0 #c2410c;
+        }
+
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .game-screen {
+            background: var(--screen-bg);
+            border-radius: 20px;
+            padding: 20px;
+            border: 3px solid #e2e8f0;
+            box-shadow: inset 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+
+        .board-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 4px;
+        }
+
+        .board-sub {
+            color: var(--text-muted);
+            font-size: 0.94rem;
+            margin-bottom: 16px;
+        }
+
+        /* ============================================================
+           DARK CHALKBOARD SCHOOL TABLE SQUARE ROOT BOARD
+           ============================================================ */
+        .ladder-panel {
+            background: linear-gradient(180deg, var(--ladder-bg) 0%, var(--ladder-bg-2) 100%);
+            border: 4px solid #1e3a5f;
+            border-radius: 20px;
+            padding: 20px 16px;
+            color: #ffffff;
+            box-shadow:
+                0 12px 28px rgba(10, 29, 48, 0.45),
+                inset 0 2px 12px rgba(56, 189, 248, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ladder-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+        }
+
+        .ladder-header {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ladder-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #7dd3fc;
+        }
+
+        .step-counter-pill {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #fde047;
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .school-grid-wrap {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: minmax(320px, 1.02fr) 1.25fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .school-table-box {
+            position: relative;
+            z-index: 2;
+            background: rgba(15, 23, 42, 0.68);
+            border: 2px solid rgba(125, 211, 252, 0.28);
+            border-radius: 16px;
+            padding: 16px 12px;
+            overflow-x: auto;
+        }
+
+        .st-table {
+            display: inline-flex;
+            flex-direction: column;
+            min-width: 280px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ============================================================
+           STRICT DIGIT & DECIMAL-POINT COLUMN ALIGNMENT ENGINE
+           ============================================================ */
+        .digit-track {
+            display: inline-flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .d-cell {
+            width: var(--digit-w);
+            min-width: var(--digit-w);
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-weight: 900;
+            font-size: 1.18rem;
+            line-height: 1.35;
+        }
+
+        .d-dot-cell {
+            width: var(--dot-w);
+            min-width: var(--dot-w);
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-weight: 900;
+            font-size: 1.24rem;
+            color: #fbbf24;
+            line-height: 1.35;
+        }
+
+        .d-dot-cell.empty {
+            visibility: hidden;
+        }
+
+        .d-cell.pair-gap-after {
+            margin-right: var(--pair-gap);
+        }
+
+        .d-cell.empty {
+            visibility: hidden;
+        }
+
+        .d-minus-anchor {
+            position: relative;
+        }
+
+        .d-minus-sign {
+            position: absolute;
+            right: 100%;
+            padding-right: 4px;
+            color: #fca5a5;
+            font-weight: 900;
+            font-size: 1.12rem;
+        }
+
+        /* Top Quotient Row aligned directly over each pair's rightmost digit */
+        .st-top-row {
+            display: flex;
+            align-items: center;
+            padding-bottom: 8px;
+        }
+
+        .st-left-spacer {
+            width: 96px;
+            min-width: 96px;
+        }
+
+        .st-quotient-track {
+            padding-left: 22px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .st-q-slot {
+            width: var(--digit-w);
+            min-width: var(--digit-w);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .st-q-slot.pair-gap-after {
+            margin-right: var(--pair-gap);
+        }
+
+        .st-q-dot {
+            width: var(--dot-w);
+            min-width: var(--dot-w);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-weight: 900;
+            font-size: 1.3rem;
+            color: #fbbf24;
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            padding-left: 20px;
+        }
+
+        .st-q-dot.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .st-q-digit {
+            width: 24px;
+            min-width: 24px;
+            height: 28px;
+            border-radius: 7px;
+            background: rgba(251, 191, 36, 0.12);
+            color: transparent;
+            border: 2px dashed rgba(251, 191, 36, 0.45);
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 1.08rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .st-q-digit.show {
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+            color: #1e1b4b;
+            border: 2px solid #fef3c7;
+            box-shadow: 0 3px 0 #b45309, 0 0 12px rgba(251, 191, 36, 0.5);
+            animation: popLand 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popLand {
+            0% {
+                transform: scale(1.25);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Unified Row-by-Row Bracket Structure */
+        .st-bracket-rows {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .st-grid-row {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .st-cell-left {
+            width: 96px;
+            min-width: 96px;
+            padding-right: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: flex-start;
+        }
+
+        .st-cell-right {
+            flex: 1;
+            border-left: 3px solid #e2e8f0;
+            padding-left: 22px;
+            padding-right: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+
+        .st-grid-row.top-border .st-cell-right {
+            border-top: 3px solid #e2e8f0;
+            padding-top: 10px;
+        }
+
+        .st-grid-row:last-child .st-cell-right {
+            padding-bottom: 10px;
+        }
+
+        /* Overbar Pair Header aligned to exact digit cells */
+        .st-pairs-header {
+            display: inline-flex;
+            align-items: flex-end;
+            padding-bottom: 3px;
+        }
+
+        .st-pair-unit {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: stretch;
+            opacity: 0.45;
+            transition: opacity 0.45s ease;
+        }
+
+        .st-pair-unit.pair-gap-after {
+            margin-right: var(--pair-gap);
+        }
+
+        .st-pair-unit.ready {
+            opacity: 0.92;
+        }
+
+        .st-pair-unit.active {
+            opacity: 1;
+        }
+
+        .st-pair-unit.done {
+            opacity: 0.92;
+        }
+
+        .st-overbar {
+            width: 100%;
+            height: 3px;
+            background: #f87171;
+            border-radius: 2px;
+            margin-bottom: 3px;
+            box-shadow: 0 0 6px rgba(248, 113, 113, 0.65);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.55s ease;
+        }
+
+        .st-pair-unit.is-decimal .st-overbar {
+            transform-origin: left center;
+            background: #38bdf8;
+            box-shadow: 0 0 6px rgba(56, 189, 248, 0.65);
+        }
+
+        .st-pair-unit.ready .st-overbar,
+        .st-pair-unit.active .st-overbar,
+        .st-pair-unit.done .st-overbar {
+            transform: scaleX(1);
+        }
+
+        .st-pair-digits-row {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .st-pair-digits-row .d-cell {
+            color: #e9d5ff;
+            transition: color 0.35s ease;
+        }
+
+        .st-pair-unit.is-padded .st-pair-digits-row .d-cell.padded-zero {
+            color: #94a3b8;
+        }
+
+        .st-pair-unit.active .st-pair-digits-row .d-cell {
+            color: #fde047;
+        }
+
+        /* Left Column Math Items */
+        .st-left-divisor {
+            display: inline-flex;
+            align-items: center;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 1.12rem;
+            font-weight: 900;
+            color: #fbbf24;
+            padding-top: 4px;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .st-left-divisor.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .st-plus-row {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: #fbbf24;
+            margin-top: 2px;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .st-plus-row.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .st-plus-sign {
+            color: #38bdf8;
+            font-weight: 900;
+        }
+
+        .st-sum-divisor {
+            display: inline-flex;
+            align-items: center;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-size: 1.12rem;
+            font-weight: 900;
+            color: #7dd3fc;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.35);
+            padding-top: 3px;
+            margin-top: 2px;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .st-sum-divisor.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .left-appended-digit {
+            color: #fde047;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .left-appended-digit.show {
+            opacity: 1;
+        }
+
+        /* Right Column Aligned Subtraction & Remainder Rows */
+        .st-sub-track {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 0;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .st-sub-track.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .st-sub-track .d-cell {
+            color: #fca5a5;
+        }
+
+        .st-rem-track {
+            display: inline-flex;
+            align-items: center;
+            padding-top: 3px;
+            margin-top: 2px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .st-rem-track.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .st-rem-track::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: var(--rule-left, 0px);
+            right: var(--rule-right, 0px);
+            height: 1.5px;
+            background: rgba(255, 255, 255, 0.42);
+        }
+
+        .st-rem-track .d-cell.rem-digit {
+            color: #86efac;
+        }
+
+        .st-brought-pair {
+            display: inline-flex;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .st-brought-pair .d-cell {
+            color: #e9d5ff;
+        }
+
+        .st-brought-pair.landed {
+            opacity: 1;
+        }
+
+        /* Flying Token: Plain Monospace Text */
+        .flying-token {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            display: inline-flex;
+            align-items: center;
+            font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+            font-weight: 900;
+            font-size: 1.18rem;
+            color: #fde047;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .flying-token.purple-token {
+            color: #e9d5ff;
+        }
+
+        /* Right Side Appended Step Feed */
+        .st-guide-feed {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            max-height: 260px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .st-guide-card {
+            position: relative;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1.5px solid rgba(56, 189, 248, 0.28);
+            border-radius: 13px;
+            padding: 10px 14px;
+            opacity: 0;
+            transform: translateX(12px);
+            transition: opacity 0.38s ease, transform 0.38s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .st-guide-card.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .st-guide-card.current-step {
+            border-color: #fbbf24;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+        }
+
+        .st-guide-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            line-height: 1.52;
+        }
+
+        .hl-gold {
+            color: #fde047;
+            font-weight: 800;
+        }
+
+        .hl-cyan {
+            color: #7dd3fc;
+            font-weight: 800;
+        }
+
+        .hl-green {
+            color: #86efac;
+            font-weight: 800;
+        }
+
+        /* Bottom Equation Dock */
+        .equation-dock {
+            position: relative;
+            z-index: 1;
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.82);
+            border: 2px solid #38bdf8;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+
+        .equation-dock.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .equation-label {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #7dd3fc;
+        }
+
+        .equation-slots {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .equation-result {
+            font-size: 1.38rem;
+            font-weight: 900;
+            color: #052e16;
+            background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+            padding: 5px 18px;
+            border-radius: 13px;
+            border: 2px solid #dcfce7;
+            box-shadow: 0 4px 0 #15803d, 0 0 16px rgba(74, 222, 128, 0.45);
+        }
+
+        /* Summary Block */
+        .ladder-summary {
+            position: relative;
+            z-index: 1;
+            margin-top: 16px;
+            padding: 16px 18px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 16px;
+            color: #e0f2fe;
+            line-height: 1.75;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+
+        .ladder-summary.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .summary-status {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fde047;
+            margin-bottom: 4px;
+        }
+
+        .summary-factors {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .summary-product {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #86efac;
+        }
+
+        /* Quick Preset Pills */
+        .preset-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .preset-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .preset-chip {
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .preset-chip:hover {
+            border-color: var(--primary);
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        /* Bottom Controls Bar */
+        .controls-bar {
+            display: flex;
+            align-items: stretch;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 14px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        input[type="text"],
+        select {
+            padding: 11px 14px;
+            border-radius: 14px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 1.02rem;
+            font-weight: 800;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 145px;
+        }
+
+        select {
+            min-width: 140px;
+            cursor: pointer;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-group-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .g-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 11px 18px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .g-btn:hover:not(:disabled) {
+            filter: brightness(1.05);
+            transform: translateY(-2px);
+        }
+
+        .g-btn:active:not(:disabled) {
+            transform: translateY(4px);
+        }
+
+        .g-btn:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        .g-btn-gold {
+            background: linear-gradient(180deg, #fbbf24 0%, var(--gold) 100%);
+            color: #1e1b4b;
+            box-shadow: 0 5px 0 var(--gold-3d);
+        }
+
+        .g-btn-gold:active:not(:disabled) {
+            box-shadow: 0 1px 0 var(--gold-3d);
+        }
+
+        .g-btn-random {
+            background: linear-gradient(180deg, #6366f1 0%, var(--primary) 100%);
+            color: #ffffff;
+            box-shadow: 0 5px 0 var(--primary-3d);
+        }
+
+        .g-btn-random:active:not(:disabled) {
+            box-shadow: 0 1px 0 var(--primary-3d);
+        }
+
+        .g-btn-next {
+            background: linear-gradient(180deg, #34d399 0%, var(--next-bg) 100%);
+            color: #052e16;
+            box-shadow: 0 5px 0 var(--next-3d);
+        }
+
+        .g-btn-next:active:not(:disabled) {
+            box-shadow: 0 1px 0 var(--next-3d);
+        }
+
+        /* ============================================================
+           COMPACT MOBILE LAYOUT
+           ============================================================ */
+        @media (max-width: 720px) {
+            :root {
+                --digit-w: 11px;
+                --dot-w: 7px;
+                --pair-gap: 4px;
+            }
+
+            body {
+                padding: 10px 8px 28px;
+            }
+
+            .game-shell {
+                padding: 11px;
+                border-radius: 20px;
+                border-width: 3px;
+            }
+
+            .hud-bar {
+                padding: 11px 12px;
+                border-radius: 14px;
+            }
+
+            .brand-title {
+                font-size: 1.08rem;
+            }
+
+            .brand-sub {
+                font-size: 0.76rem;
+            }
+
+            .game-screen {
+                padding: 12px;
+                border-radius: 16px;
+            }
+
+            .board-title {
+                font-size: 1.05rem;
+            }
+
+            .board-sub {
+                font-size: 0.84rem;
+            }
+
+            .ladder-panel {
+                padding: 12px 8px;
+                border-radius: 16px;
+            }
+
+            .school-grid-wrap {
+                grid-template-columns: 162px 1fr;
+                gap: 8px;
+                align-items: start;
+            }
+
+            .school-table-box {
+                padding: 10px 5px;
+                border-radius: 12px;
+            }
+
+            .st-table {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .st-left-spacer,
+            .st-cell-left {
+                width: 46px;
+                min-width: 46px;
+                padding-right: 4px;
+            }
+
+            .st-quotient-track,
+            .st-cell-right {
+                padding-left: 12px;
+            }
+
+            .st-cell-right {
+                padding-right: 4px;
+                border-left-width: 2px;
+            }
+
+            .st-grid-row.top-border .st-cell-right {
+                border-top-width: 2px;
+                padding-top: 5px;
+            }
+
+            .st-q-digit {
+                width: 18px;
+                min-width: 18px;
+                height: 20px;
+                font-size: 0.76rem;
+                border-radius: 5px;
+            }
+
+            .d-cell,
+            .flying-token {
+                font-size: 0.82rem;
+            }
+
+            .d-minus-sign {
+                font-size: 0.78rem;
+                padding-right: 2px;
+            }
+
+            .st-left-divisor,
+            .st-plus-row,
+            .st-sum-divisor {
+                font-size: 0.76rem;
+            }
+
+            .st-guide-feed {
+                max-height: 260px;
+                gap: 8px;
+            }
+
+            .st-guide-card {
+                padding: 8px 10px;
+                border-radius: 10px;
+            }
+
+            .st-guide-text {
+                font-size: 0.78rem;
+                line-height: 1.42;
+            }
+
+            .controls-bar {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .btn-group-actions {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+
+            .g-btn {
+                padding: 9px 6px;
+                font-size: 0.8rem;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 425px) {
+            body {
+                padding: 0;
+            }
+
+            .game-shell {
+                padding: 0;
+            }
+
+            .game-screen {
+                padding: 0px;
+            }
+
+            .school-table-box {
+                padding: 8px 0px;
+            }
+
+            .ladder-panel {
+                padding: 8px 0px;
+                border: none;
+            }
+
+            .controls-bar {
+                position: sticky;
+                bottom: 0;
+                background: #fff;
+                padding: 10px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="game-shell">
+        <div class="hud-bar">
+            <div class="brand-box">
+                <div class="game-icon">√</div>
+                <div>
+                    <div class="brand-title">වර්ගමූලය සෙවීම — පාසල් වගු ක්‍රමය</div>
+                    <div class="brand-sub">Traditional School Grid Square Root Method (Integers & Decimals)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-screen">
+            <div class="board-title">📐 පාසල් වගු ක්‍රමයෙන් වර්ගමූලය සෙවීම</div>
+            <div class="board-sub">පූර්ණ සංඛ්‍යා මෙන්ම දශම සංඛ්‍යා (උදා: 85.124, 0.0625) හෝ 2737 වැනි සංඛ්‍යා දශමස්ථාන
+                3ක් දක්වා පියවරෙන් පියවර සොයන්න.</div>
+
+            <div class="ladder-panel" id="custom-ladder-wrapper">
+                <div class="ladder-header">
+                    <div class="ladder-title" id="custom-ladder-title">📐 √0.0625 සෙවීම — පාසල් වගු ක්‍රමය</div>
+                    <div class="step-counter-pill" id="step-counter-pill">පියවර 0 / 0</div>
+                </div>
+
+                <div class="school-grid-wrap" id="school-grid-wrap">
+                    <div class="school-table-box" id="school-table-box">
+                        <div class="st-table" id="school-table-container"></div>
+                    </div>
+
+                    <div class="st-guide-feed" id="step-guide-feed"></div>
+                </div>
+            </div>
+
+            <!-- Quick Example Presets -->
+            <div class="preset-bar">
+                <span class="preset-label">උදාහරණ:</span>
+                <button class="preset-chip" onclick="loadPreset('0.0625', 2)">√0.0625</button>
+                <button class="preset-chip" onclick="loadPreset('85.124', 3)">√85.124 (දශමස්ථාන 3)</button>
+                <button class="preset-chip" onclick="loadPreset('2737', 3)">√2737 (දශමස්ථාන 3)</button>
+                <button class="preset-chip" onclick="loadPreset('1764', 0)">√1764 (පූර්ණ වර්ග)</button>
+                <button class="preset-chip" onclick="loadPreset('2', 3)">√2 (දශමස්ථාන 3)</button>
+            </div>
+
+            <!-- Controls Bar at Bottom -->
+            <div class="controls-bar">
+                <input type="text" id="custom-num-input" value="0.0625" inputmode="decimal"
+                    placeholder="උදා: 0.0625, 85.124 හෝ 2737">
+                <select id="decimal-places-select" title="දශමස්ථාන ගණන">
+                    <option value="auto">ස්වයංක්‍රීය (Auto)</option>
+                    <option value="0">දශමස්ථාන 0</option>
+                    <option value="1">දශමස්ථාන 1</option>
+                    <option value="2" selected>දශමස්ථාන 2</option>
+                    <option value="3">දශමස්ථාන 3</option>
+                </select>
+                <div class="btn-group-actions">
+                    <button class="g-btn g-btn-gold" onclick="runSchoolMethod()">↺ ආරම්භ කරන්න</button>
+                    <button class="g-btn g-btn-random" onclick="pickRandomSquare()">🎲</button>
+                    <button class="g-btn g-btn-next" id="next-step-btn" onclick="triggerNextStep()">⏭ ඊළඟ පියවර</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stepQueue = [];
+        let currentStepIndex = 0;
+        let totalStepsCount = 0;
+
+        function parseAndPairNumber(rawStr, requestedDecimals) {
+            let cleaned = String(rawStr).trim().replace(/[^0-9.]/g, '');
+            const parts = cleaned.split('.');
+            let intPart = parts[0] || '0';
+            let fracPart = parts.slice(1).join('');
+
+            intPart = intPart.replace(/^0+(?=\d)/, '');
+            if (intPart === '') intPart = '0';
+
+            const hasOriginalDecimal = parts.length > 1 && fracPart.length > 0;
+
+            const intPairs = [];
+            for (let i = intPart.length; i > 0; i -= 2) {
+                const start = Math.max(0, i - 2);
+                intPairs.unshift(intPart.slice(start, i));
+            }
+
+            let decPlaces = requestedDecimals;
+            if (decPlaces === 'auto') {
+                if (hasOriginalDecimal) {
+                    decPlaces = Math.max(3, Math.ceil(fracPart.length / 2));
+                } else {
+                    const nInt = parseInt(intPart, 10);
+                    const rInt = Math.floor(Math.sqrt(nInt));
+                    decPlaces = (rInt * rInt === nInt) ? 0 : 3;
+                }
+            } else {
+                decPlaces = parseInt(decPlaces, 10);
+                const minFromInput = Math.ceil(fracPart.length / 2);
+                if (hasOriginalDecimal && minFromInput > decPlaces) {
+                    decPlaces = minFromInput;
+                }
+            }
+
+            const neededFracDigits = decPlaces * 2;
+            const paddedFrac = fracPart.padEnd(neededFracDigits, '0');
+
+            const decPairs = [];
+            for (let i = 0; i < paddedFrac.length; i += 2) {
+                const pairStr = paddedFrac.slice(i, i + 2);
+                const originalSlice = fracPart.slice(i, i + 2);
+                decPairs.push({
+                    text: pairStr,
+                    origLen: originalSlice.length,
+                    isAllAddedZeros: originalSlice.length === 0
+                });
+            }
+
+            const allPairs = [
+                ...intPairs.map(p => ({ text: p, isDecimal: false, origLen: p.length, isAllAddedZeros: false })),
+                ...decPairs.map(dp => ({ text: dp.text, isDecimal: true, origLen: dp.origLen, isAllAddedZeros: dp.isAllAddedZeros }))
+            ];
+
+            const displayInput = hasOriginalDecimal ? `${intPart}.${fracPart}` : intPart;
+
+            return {
+                displayInput,
+                intPart,
+                fracPart,
+                hasOriginalDecimal,
+                intPairs,
+                decPairs,
+                allPairs,
+                intPairCount: intPairs.length,
+                decPairCount: decPairs.length
+            };
+        }
+
+        function computeSchoolSteps(parsed) {
+            const { allPairs, intPairCount, decPairCount } = parsed;
+            const blocks = [];
+
+            let remainder = 0n;
+            let quotientDigits = [];
+
+            for (let i = 0; i < allPairs.length; i++) {
+                const pairVal = BigInt(parseInt(allPairs[i].text, 10));
+                const broughtDownDividend = remainder * 100n + pairVal;
+
+                if (i === 0) {
+                    let d = 0n;
+                    for (let cand = 9n; cand >= 0n; cand--) {
+                        if (cand * cand <= broughtDownDividend) {
+                            d = cand;
+                            break;
+                        }
+                    }
+                    const prod = d * d;
+                    const nextRem = broughtDownDividend - prod;
+                    quotientDigits.push(Number(d));
+
+                    blocks.push({
+                        index: i,
+                        pairText: allPairs[i].text,
+                        isDecimalPair: allPairs[i].isDecimal,
+                        isFirstDecimalPair: i === intPairCount && decPairCount > 0,
+                        prevRemainder: 0n,
+                        broughtDownDividend,
+                        leftTopVal: d,
+                        leftAddVal: d,
+                        leftNextPrefix: d * 2n,
+                        digit: Number(d),
+                        product: prod,
+                        remainder: nextRem,
+                        isFirstBlock: true
+                    });
+
+                    remainder = nextRem;
+                } else {
+                    const currentRootSoFar = BigInt(quotientDigits.join(''));
+                    const doubledBase = currentRootSoFar * 2n;
+
+                    let bestD = 0n;
+                    for (let cand = 9n; cand >= 0n; cand--) {
+                        const trial = doubledBase * 10n + cand;
+                        if (trial * cand <= broughtDownDividend) {
+                            bestD = cand;
+                            break;
+                        }
+                    }
+
+                    const fullLeftBeforeAdd = doubledBase * 10n + bestD;
+                    const prod = fullLeftBeforeAdd * bestD;
+                    const nextRem = broughtDownDividend - prod;
+                    quotientDigits.push(Number(bestD));
+
+                    blocks.push({
+                        index: i,
+                        pairText: allPairs[i].text,
+                        isDecimalPair: allPairs[i].isDecimal,
+                        isFirstDecimalPair: i === intPairCount && decPairCount > 0,
+                        prevRemainder: remainder,
+                        broughtDownDividend,
+                        doubledBase,
+                        leftTopVal: fullLeftBeforeAdd,
+                        leftAddVal: bestD,
+                        leftNextPrefix: fullLeftBeforeAdd + bestD,
+                        digit: Number(bestD),
+                        product: prod,
+                        remainder: nextRem,
+                        isFirstBlock: false
+                    });
+
+                    remainder = nextRem;
+                }
+            }
+
+            const rawIntQ = quotientDigits.slice(0, intPairCount).join('');
+            const intQ = rawIntQ.length > 0 ? String(Number(rawIntQ)) : '0';
+            const decQ = quotientDigits.slice(intPairCount).join('');
+            const rootDisplay = decQ.length > 0 ? `${intQ}.${decQ}` : intQ;
+            const isExact = remainder === 0n;
+
+            return {
+                blocks,
+                quotientDigits,
+                rootDisplay,
+                remainder,
+                isExact,
+                intPairCount,
+                decPairCount
+            };
+        }
+
+        function buildAlignedDigitTrack(totalDigits, pairEndCols, dotAfterCol, endColIdx, valueBigInt, options = {}) {
+            const valStr = valueBigInt.toString();
+            const startColIdx = endColIdx - valStr.length + 1;
+
+            const row = document.createElement('div');
+            row.className = options.className || 'digit-track';
+
+            let firstDigitCell = null;
+
+            for (let c = 0; c < totalDigits; c++) {
+                const cell = document.createElement('span');
+                cell.className = 'd-cell';
+                if (options.digitClass) cell.classList.add(options.digitClass);
+                if (pairEndCols.has(c) && c !== totalDigits - 1 && c !== dotAfterCol) {
+                    cell.classList.add('pair-gap-after');
+                }
+
+                if (c >= startColIdx && c <= endColIdx) {
+                    cell.textContent = valStr[c - startColIdx];
+                    if (!firstDigitCell) firstDigitCell = cell;
+                } else {
+                    cell.classList.add('empty');
+                    cell.textContent = '0';
+                }
+
+                row.appendChild(cell);
+
+                if (c === dotAfterCol) {
+                    const dotCell = document.createElement('span');
+                    dotCell.className = 'd-dot-cell empty';
+                    dotCell.textContent = '.';
+                    row.appendChild(dotCell);
+                }
+            }
+
+            if (options.withMinus && firstDigitCell) {
+                firstDigitCell.classList.add('d-minus-anchor');
+                const minusSpan = document.createElement('span');
+                minusSpan.className = 'd-minus-sign';
+                minusSpan.textContent = '−';
+                firstDigitCell.appendChild(minusSpan);
+            }
+
+            return row;
+        }
+
+        function animateTokenMove(sourceEl, targetEl, labelText, isPurple, onArrive) {
+            if (!sourceEl || !targetEl || !document.body.contains(sourceEl)) {
+                if (onArrive) onArrive();
+                return;
+            }
+
+            const targetCells = targetEl.querySelectorAll('.d-cell');
+            const firstTarget = targetCells[0] || targetEl;
+            const tRect = firstTarget.getBoundingClientRect();
+
+            const sourceCells = sourceEl.querySelectorAll('.d-cell');
+            const firstSource = sourceCells[0] || sourceEl;
+            const sRect = firstSource.getBoundingClientRect();
+
+            if (sRect.width === 0 || tRect.width === 0) {
+                if (onArrive) onArrive();
+                return;
+            }
+
+            const token = document.createElement('div');
+            token.className = isPurple ? 'flying-token purple-token' : 'flying-token';
+            token.style.left = `${sRect.left}px`;
+            token.style.top = `${sRect.top}px`;
+
+            const isQuotientTarget = targetEl.classList.contains('st-q-digit');
+
+            if (targetCells.length > 0) {
+                token.style.display = 'inline-flex';
+                [...labelText].forEach((ch, idx) => {
+                    const c = document.createElement('span');
+                    c.className = 'd-cell';
+                    if (targetCells[idx] && targetCells[idx].classList.contains('pair-gap-after')) {
+                        c.classList.add('pair-gap-after');
+                    }
+                    c.textContent = ch;
+                    token.appendChild(c);
+                });
+            } else {
+                token.textContent = labelText;
+            }
+
+            document.body.appendChild(token);
+
+            const tokRect = token.getBoundingClientRect();
+            const destLeft = isQuotientTarget
+                ? tRect.left + (tRect.width - tokRect.width) / 2
+                : tRect.left;
+            const destTop = isQuotientTarget
+                ? tRect.top + (tRect.height - tokRect.height) / 2
+                : tRect.top;
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    token.style.left = `${destLeft}px`;
+                    token.style.top = `${destTop}px`;
+                });
+            });
+
+            setTimeout(() => {
+                if (onArrive) onArrive();
+                requestAnimationFrame(() => token.remove());
+            }, 850);
+        }
+
+        function appendStepCard(feedContainer, stepNum, htmlText) {
+            feedContainer.querySelectorAll('.st-guide-card').forEach(c => c.classList.remove('current-step'));
+
+            const card = document.createElement('div');
+            card.className = 'st-guide-card current-step';
+            card.innerHTML = `<div class="st-guide-text">${htmlText}</div>`;
+            feedContainer.appendChild(card);
+
+            requestAnimationFrame(() => {
+                card.classList.add('show');
+                feedContainer.scrollTo({ top: feedContainer.scrollHeight, behavior: 'smooth' });
+            });
+        }
+
+        function updateStepCounterUI() {
+            const pill = document.getElementById('step-counter-pill');
+            const nextBtn = document.getElementById('next-step-btn');
+            if (pill) {
+                pill.textContent = `පියවර ${currentStepIndex} / ${totalStepsCount}`;
+            }
+            if (nextBtn) {
+                nextBtn.disabled = currentStepIndex >= totalStepsCount;
+            }
+        }
+
+        function triggerNextStep() {
+            if (currentStepIndex >= stepQueue.length) return;
+            const fn = stepQueue[currentStepIndex];
+            currentStepIndex++;
+            updateStepCounterUI();
+            fn();
+        }
+
+        function renderSchoolMethod(parsed) {
+            document.querySelectorAll('.flying-token').forEach(el => el.remove());
+            stepQueue = [];
+            currentStepIndex = 0;
+
+            const panelEl = document.getElementById('custom-ladder-wrapper');
+            const tableContainer = document.getElementById('school-table-container');
+            const guideFeed = document.getElementById('step-guide-feed');
+
+            tableContainer.innerHTML = '';
+            guideFeed.innerHTML = '';
+
+            const existingDock = panelEl.querySelector('.equation-dock');
+            if (existingDock) existingDock.remove();
+            const existingSummary = panelEl.querySelector('.ladder-summary');
+            if (existingSummary) existingSummary.remove();
+
+            const { allPairs, intPairs, decPairs, displayInput, hasOriginalDecimal } = parsed;
+            const { blocks, quotientDigits, rootDisplay, remainder, isExact, intPairCount, decPairCount } = computeSchoolSteps(parsed);
+
+            const totalDigits = allPairs.map(p => p.text).join('').length;
+            const pairStartCols = [];
+            const pairEndCols = new Set();
+            const pairEndColList = [];
+            let cursor = 0;
+
+            allPairs.forEach(pObj => {
+                pairStartCols.push(cursor);
+                const endC = cursor + pObj.text.length - 1;
+                pairEndCols.add(endC);
+                pairEndColList.push(endC);
+                cursor += pObj.text.length;
+            });
+
+            const dotAfterCol = decPairCount > 0 ? pairEndColList[intPairCount - 1] : -1;
+
+            // 1. Top Quotient Row
+            const topRow = document.createElement('div');
+            topRow.className = 'st-top-row';
+
+            const spacer = document.createElement('div');
+            spacer.className = 'st-left-spacer';
+            topRow.appendChild(spacer);
+
+            const qTrack = document.createElement('div');
+            qTrack.className = 'st-quotient-track';
+
+            const qDigitEls = [];
+            let qDotEl = null;
+
+            for (let c = 0; c < totalDigits; c++) {
+                const slot = document.createElement('div');
+                slot.className = 'st-q-slot';
+                if (pairEndCols.has(c) && c !== totalDigits - 1 && c !== dotAfterCol) {
+                    slot.classList.add('pair-gap-after');
+                }
+                const pairIdx = pairEndColList.indexOf(c);
+                if (pairIdx !== -1) {
+                    const qBox = document.createElement('div');
+                    qBox.className = 'st-q-digit';
+                    qBox.textContent = quotientDigits[pairIdx];
+                    slot.appendChild(qBox);
+                    qDigitEls.push(qBox);
+                }
+                qTrack.appendChild(slot);
+
+                if (c === dotAfterCol) {
+                    qDotEl = document.createElement('div');
+                    qDotEl.className = 'st-q-dot';
+                    qDotEl.textContent = '.';
+                    qTrack.appendChild(qDotEl);
+                }
+            }
+            topRow.appendChild(qTrack);
+            tableContainer.appendChild(topRow);
+
+            // 2. Unified Row-by-Row Bracket Structure
+            const bracketRows = document.createElement('div');
+            bracketRows.className = 'st-bracket-rows';
+
+            const pairUnitEls = [];
+            const pairDigitTracks = [];
+            const rowRefs = [];
+
+            const blk0 = blocks[0];
+            const row0 = document.createElement('div');
+            row0.className = 'st-grid-row top-border';
+
+            const left0 = document.createElement('div');
+            left0.className = 'st-cell-left';
+
+            const divisor0 = document.createElement('div');
+            divisor0.className = 'st-left-divisor';
+            divisor0.textContent = `${blk0.digit}`;
+            left0.appendChild(divisor0);
+
+            const addRow0 = document.createElement('div');
+            addRow0.className = 'st-plus-row';
+            addRow0.innerHTML = `<span class="st-plus-sign">+</span><span>${blk0.leftAddVal}</span>`;
+            left0.appendChild(addRow0);
+
+            row0.appendChild(left0);
+
+            const right0 = document.createElement('div');
+            right0.className = 'st-cell-right';
+
+            const pairsHeader = document.createElement('div');
+            pairsHeader.className = 'st-pairs-header';
+
+            allPairs.forEach((pObj, pIdx) => {
+                const unit = document.createElement('div');
+                unit.className = 'st-pair-unit';
+                if (pObj.isDecimal) unit.classList.add('is-decimal');
+                if (pObj.origLen < 2) unit.classList.add('is-padded');
+
+                const isRightBeforeDot = (decPairCount > 0 && pIdx === intPairCount - 1);
+                if (pIdx < allPairs.length - 1 && !isRightBeforeDot) {
+                    unit.classList.add('pair-gap-after');
+                }
+
+                const bar = document.createElement('div');
+                bar.className = 'st-overbar';
+                unit.appendChild(bar);
+
+                const digitsRow = document.createElement('div');
+                digitsRow.className = 'st-pair-digits-row';
+                for (let k = 0; k < pObj.text.length; k++) {
+                    const dCell = document.createElement('span');
+                    dCell.className = 'd-cell';
+                    if (pObj.isDecimal && k >= pObj.origLen) {
+                        dCell.classList.add('padded-zero');
+                    }
+                    dCell.textContent = pObj.text[k];
+                    digitsRow.appendChild(dCell);
+                }
+                unit.appendChild(digitsRow);
+
+                pairsHeader.appendChild(unit);
+                pairUnitEls.push(unit);
+                pairDigitTracks.push(digitsRow);
+
+                if (isRightBeforeDot) {
+                    const headerDot = document.createElement('span');
+                    headerDot.className = 'd-dot-cell';
+                    headerDot.textContent = '.';
+                    pairsHeader.appendChild(headerDot);
+                }
+            });
+            right0.appendChild(pairsHeader);
+
+            const subLine0 = buildAlignedDigitTrack(
+                totalDigits,
+                pairEndCols,
+                dotAfterCol,
+                pairEndColList[0],
+                blk0.product,
+                { className: 'st-sub-track', withMinus: true }
+            );
+            right0.appendChild(subLine0);
+
+            row0.appendChild(right0);
+            bracketRows.appendChild(row0);
+
+            rowRefs.push({
+                blk: blk0,
+                divisorEl: divisor0,
+                appendedDigitEl: null,
+                addRowEl: addRow0,
+                subLineEl: subLine0,
+                remRowEl: null,
+                nextPairSpan: null
+            });
+
+            for (let idx = 1; idx < blocks.length; idx++) {
+                const blk = blocks[idx];
+                const prevBlk = blocks[idx - 1];
+
+                const rowEl = document.createElement('div');
+                rowEl.className = 'st-grid-row';
+
+                const leftCell = document.createElement('div');
+                leftCell.className = 'st-cell-left';
+
+                const sumDivisorEl = document.createElement('div');
+                sumDivisorEl.className = 'st-sum-divisor';
+                const baseSpan = document.createElement('span');
+                baseSpan.textContent = `${blk.doubledBase}`;
+                const appSpan = document.createElement('span');
+                appSpan.className = 'left-appended-digit';
+                appSpan.textContent = `${blk.digit}`;
+                sumDivisorEl.appendChild(baseSpan);
+                sumDivisorEl.appendChild(appSpan);
+                leftCell.appendChild(sumDivisorEl);
+
+                const addRowEl = document.createElement('div');
+                addRowEl.className = 'st-plus-row';
+                addRowEl.innerHTML = `<span class="st-plus-sign">+</span><span>${blk.leftAddVal}</span>`;
+                leftCell.appendChild(addRowEl);
+
+                rowEl.appendChild(leftCell);
+
+                const rightCell = document.createElement('div');
+                rightCell.className = 'st-cell-right';
+
+                const remTrack = document.createElement('div');
+                remTrack.className = 'st-rem-track';
+
+                const prevEndCol = pairEndColList[idx - 1];
+                const remStr = prevBlk.remainder.toString();
+                const remStartCol = prevEndCol - remStr.length + 1;
+
+                const currStartCol = pairStartCols[idx];
+                const currEndCol = pairEndColList[idx];
+
+                const ruleStartCol = Math.max(0, Math.min(remStartCol, pairStartCols[idx - 1]));
+                remTrack.style.setProperty('--rule-left', `calc(${ruleStartCol} * var(--digit-w))`);
+                remTrack.style.setProperty('--rule-right', `calc(${totalDigits - 1 - prevEndCol} * (var(--digit-w) + var(--pair-gap)))`);
+
+                for (let c = 0; c <= prevEndCol; c++) {
+                    const cell = document.createElement('span');
+                    cell.className = 'd-cell';
+                    if (pairEndCols.has(c) && c !== totalDigits - 1 && c !== dotAfterCol) {
+                        cell.classList.add('pair-gap-after');
+                    }
+                    if (c >= remStartCol && c <= prevEndCol) {
+                        cell.classList.add('rem-digit');
+                        cell.textContent = remStr[c - remStartCol];
+                    } else {
+                        cell.classList.add('empty');
+                        cell.textContent = '0';
+                    }
+                    remTrack.appendChild(cell);
+
+                    if (c === dotAfterCol) {
+                        const dotCell = document.createElement('span');
+                        dotCell.className = 'd-dot-cell empty';
+                        dotCell.textContent = '.';
+                        remTrack.appendChild(dotCell);
+                    }
+                }
+
+                const broughtContainer = document.createElement('span');
+                broughtContainer.className = 'st-brought-pair';
+                for (let c = currStartCol; c <= currEndCol; c++) {
+                    const cell = document.createElement('span');
+                    cell.className = 'd-cell';
+                    if (pairEndCols.has(c) && c !== totalDigits - 1 && c !== dotAfterCol) {
+                        cell.classList.add('pair-gap-after');
+                    }
+                    cell.textContent = blk.pairText[c - currStartCol];
+                    broughtContainer.appendChild(cell);
+                }
+                remTrack.appendChild(broughtContainer);
+
+                for (let c = currEndCol + 1; c < totalDigits; c++) {
+                    if (c - 1 === dotAfterCol) {
+                        const dotCell = document.createElement('span');
+                        dotCell.className = 'd-dot-cell empty';
+                        dotCell.textContent = '.';
+                        remTrack.appendChild(dotCell);
+                    }
+                    const cell = document.createElement('span');
+                    cell.className = 'd-cell empty';
+                    if (pairEndCols.has(c) && c !== totalDigits - 1 && c !== dotAfterCol) {
+                        cell.classList.add('pair-gap-after');
+                    }
+                    cell.textContent = '0';
+                    remTrack.appendChild(cell);
+                }
+
+                rightCell.appendChild(remTrack);
+
+                const subLineEl = buildAlignedDigitTrack(
+                    totalDigits,
+                    pairEndCols,
+                    dotAfterCol,
+                    currEndCol,
+                    blk.product,
+                    { className: 'st-sub-track', withMinus: true }
+                );
+                rightCell.appendChild(subLineEl);
+
+                let finalRemRow = null;
+                if (idx === blocks.length - 1) {
+                    finalRemRow = buildAlignedDigitTrack(
+                        totalDigits,
+                        pairEndCols,
+                        dotAfterCol,
+                        currEndCol,
+                        blk.remainder,
+                        { className: 'st-rem-track', digitClass: 'rem-digit' }
+                    );
+                    const finalRemStartCol = Math.max(0, currEndCol - blk.product.toString().length + 1);
+                    finalRemRow.style.setProperty('--rule-left', `calc(${finalRemStartCol} * var(--digit-w))`);
+                    finalRemRow.style.setProperty('--rule-right', '0px');
+                    rightCell.appendChild(finalRemRow);
+                }
+
+                rowEl.appendChild(rightCell);
+                bracketRows.appendChild(rowEl);
+
+                rowRefs[idx - 1].remRowEl = remTrack;
+                rowRefs[idx - 1].nextPairSpan = broughtContainer;
+
+                rowRefs.push({
+                    blk,
+                    divisorEl: sumDivisorEl,
+                    appendedDigitEl: appSpan,
+                    addRowEl,
+                    subLineEl,
+                    remRowEl: finalRemRow,
+                    nextPairSpan: null
+                });
+            }
+
+            if (blocks.length === 1) {
+                const singleRemRow = buildAlignedDigitTrack(
+                    totalDigits,
+                    pairEndCols,
+                    dotAfterCol,
+                    pairEndColList[0],
+                    blk0.remainder,
+                    { className: 'st-rem-track', digitClass: 'rem-digit' }
+                );
+                right0.appendChild(singleRemRow);
+                rowRefs[0].remRowEl = singleRemRow;
+            }
+
+            tableContainer.appendChild(bracketRows);
+
+            const dock = document.createElement('div');
+            dock.className = 'equation-dock';
+
+            const dockLabel = document.createElement('div');
+            dockLabel.className = 'equation-label';
+            dockLabel.textContent = 'ලැබුණු වර්ගමූලය';
+            dock.appendChild(dockLabel);
+
+            const slotsRow = document.createElement('div');
+            slotsRow.className = 'equation-slots';
+
+            const resBox = document.createElement('div');
+            resBox.className = 'equation-result';
+            resBox.textContent = isExact
+                ? `√${displayInput} = ${rootDisplay}`
+                : `√${displayInput} ≈ ${rootDisplay} (දශමස්ථාන ${decPairCount} කට)`;
+            slotsRow.appendChild(resBox);
+            dock.appendChild(slotsRow);
+            panelEl.appendChild(dock);
+
+            const summary = document.createElement('div');
+            summary.className = 'ladder-summary';
+
+            const pairedFormatted = decPairs.length > 0
+                ? `${intPairs.join(' | ')} . ${decPairs.map(d => d.text).join(' | ')}`
+                : intPairs.join(' | ');
+
+            if (isExact) {
+                summary.innerHTML = `
+                <div class="summary-status">✅ √${displayInput} = ${rootDisplay} වේ!</div>
+                <div class="summary-factors">වෙන් කළ ඉලක්කම් කුට්ටි: ${pairedFormatted}</div>
+                <div class="summary-product">පරීක්ෂාව: ${rootDisplay} × ${rootDisplay} = ${displayInput} (අවසන් ඉතිරිය = 0)</div>
+            `;
+            } else {
+                summary.innerHTML = `
+                <div class="summary-status">✅ √${displayInput} ≈ ${rootDisplay} (දශමස්ථාන ${decPairCount} කට නිවැරදිව)</div>
+                <div class="summary-factors">වෙන් කළ ඉලක්කම් කුට්ටි: ${pairedFormatted}</div>
+                <div class="summary-product">පරීක්ෂාව: ${rootDisplay}² ≈ ${(Number(rootDisplay) * Number(rootDisplay)).toFixed(Math.min(6, decPairCount * 2))}</div>
+            `;
+            }
+            panelEl.appendChild(summary);
+
+            let stepCounter = 1;
+
+            const s1 = stepCounter++;
+            stepQueue.push(() => {
+                pairUnitEls.forEach(u => u.classList.add('ready'));
+                let pairingExplanation = '';
+                if (decPairCount > 0 && hasOriginalDecimal) {
+                    pairingExplanation = `<span class="hl-cyan">${displayInput}</span> හි දශම තිතේ සිට වමට ඉලක්කම් දෙක බැගින් ද (<span class="hl-gold">${intPairs.join(' | ')}</span>), දශම තිතේ සිට දකුණට ඉලක්කම් දෙක බැගින් ද (අඩු ඉලක්කම් වෙනුවට <span class="hl-cyan">0</span> යොදා) යුගල කරන්න: <span class="hl-gold">${pairedFormatted}</span>`;
+                } else if (decPairCount > 0 && !hasOriginalDecimal) {
+                    pairingExplanation = `<span class="hl-cyan">${displayInput}</span> හි දකුණු පස සිට ඉලක්කම් දෙක බැගින් යුගල කර (<span class="hl-gold">${intPairs.join(' | ')}</span>), දශමස්ථාන <span class="hl-cyan">${decPairCount}</span> ක් සඳහා දශම තිතට පසුව <span class="hl-gold">00</span> යුගල <span class="hl-cyan">${decPairCount}</span> ක් යොදන්න: <span class="hl-gold">${pairedFormatted}</span>`;
+                } else {
+                    pairingExplanation = `<span class="hl-cyan">${displayInput}</span> හි දකුණු පස සිට ඉලක්කම් දෙක බැගින් යුගල කරන්න: <span class="hl-gold">${pairedFormatted}</span>`;
+                }
+                appendStepCard(guideFeed, s1, pairingExplanation);
+            });
+
+            rowRefs.forEach((r, idx) => {
+                const { blk, divisorEl, appendedDigitEl, addRowEl, subLineEl, remRowEl, nextPairSpan } = r;
+
+                if (idx === 0) {
+                    const sTake = stepCounter++;
+                    stepQueue.push(() => {
+                        pairUnitEls.forEach(u => u.classList.remove('active'));
+                        pairUnitEls[0].classList.add('active');
+                        appendStepCard(
+                            guideFeed,
+                            sTake,
+                            `මුල් ඉලක්කම් යුගලය(<span class="hl-cyan">${blk.pairText}</span>) ගන්න.`
+                        );
+                    });
+
+                    const sRecall = stepCounter++;
+                    stepQueue.push(() => {
+                        divisorEl.classList.add('show');
+                        if (blk.digit === 0) {
+                            appendStepCard(
+                                guideFeed,
+                                sRecall,
+                                `මුල් යුගලය <span class="hl-cyan">0</span> බැවින් පූර්ණ සංඛ්‍යා කොටසට <span class="hl-gold">0</span> ගනී (<span class="hl-gold">0 × 0 = 0</span>).`
+                            );
+                        } else {
+                            appendStepCard(
+                                guideFeed,
+                                sRecall,
+                                `<span class="hl-cyan">${blk.broughtDownDividend}</span> ට සමාන හෝ අඩු වර්ග සංඛ්‍යාව මතක් කරන්න.<br><span class="hl-gold">${blk.digit} × ${blk.digit} = ${blk.product}</span>`
+                            );
+                        }
+                    });
+
+                    const sTop = stepCounter++;
+                    stepQueue.push(() => {
+                        if (blk.digit === 0) {
+                            appendStepCard(
+                                guideFeed,
+                                sTop,
+                                `පිළිතුරේ මුල් ඉලක්කම ලෙස <span class="hl-gold">0</span> උඩින් ලියන්න.`
+                            );
+                        } else {
+                            appendStepCard(
+                                guideFeed,
+                                sTop,
+                                `<span class="hl-cyan">${blk.broughtDownDividend}</span>, <span class="hl-gold">${blk.digit}</span> න් බෙදා උත්තරය උඩින් ලියන්න.`
+                            );
+                        }
+                        animateTokenMove(divisorEl, qDigitEls[0], String(blk.digit), false, () => {
+                            qDigitEls[0].classList.add('show');
+                        });
+                    });
+
+                    const sWriteProd = stepCounter++;
+                    stepQueue.push(() => {
+                        subLineEl.classList.add('show');
+                        if (blk.digit === 0) {
+                            appendStepCard(
+                                guideFeed,
+                                sWriteProd,
+                                `<span class="hl-gold">0 × 0 = 0</span> බැවින් <span class="hl-gold">0</span>, මුල් <span class="hl-cyan">0</span> ට යටින් ලියන්න.`
+                            );
+                        } else {
+                            appendStepCard(
+                                guideFeed,
+                                sWriteProd,
+                                `<span class="hl-gold">${blk.digit}</span>, <span class="hl-gold">${blk.digit}</span> න් ගුණ කර උත්තරය <span class="hl-cyan">${blk.broughtDownDividend}</span> ට යටින් ලියන්න.`
+                            );
+                        }
+                    });
+
+                    const sSub = stepCounter++;
+                    stepQueue.push(() => {
+                        if (remRowEl) remRowEl.classList.add('show');
+                        if (blk.digit === 0) {
+                            appendStepCard(
+                                guideFeed,
+                                sSub,
+                                `<span class="hl-cyan">0</span> න් <span class="hl-gold">0</span> අඩු කළ විට ඉතිරිය <span class="hl-green">0</span> යටින් ලියන්න.`
+                            );
+                        } else {
+                            appendStepCard(
+                                guideFeed,
+                                sSub,
+                                `<span class="hl-cyan">${blk.broughtDownDividend}</span> න් <span class="hl-gold">${blk.product}</span>ක් අඩු කර උත්තරය යටින් ලියන්න.`
+                            );
+                        }
+                    });
+                } else {
+                    const prevRef = rowRefs[idx - 1];
+
+                    const trialChecks = [];
+                    if (blk.digit > 1) {
+                        const dPrev = BigInt(blk.digit - 1);
+                        const prevTry = blk.doubledBase * 10n + dPrev;
+                        trialChecks.push(`${prevTry}×${dPrev}=${prevTry * dPrev}`);
+                    }
+                    trialChecks.push(`${blk.leftTopVal}×${blk.digit}=${blk.product}`);
+                    if (blk.digit < 9) {
+                        const dOver = BigInt(blk.digit + 1);
+                        const overTry = blk.doubledBase * 10n + dOver;
+                        if (overTry * dOver > blk.broughtDownDividend) {
+                            trialChecks.push(`${overTry}×${dOver}=${overTry * dOver} (වැඩියි)`);
+                        }
+                    }
+
+                    const sDrop = stepCounter++;
+                    stepQueue.push(() => {
+                        pairUnitEls.forEach((u, uIdx) => {
+                            u.classList.remove('active');
+                            if (uIdx < idx) u.classList.add('done');
+                        });
+                        pairUnitEls[idx].classList.add('active');
+
+                        if (blk.isFirstDecimalPair && qDotEl) {
+                            qDotEl.classList.add('show');
+                            appendStepCard(
+                                guideFeed,
+                                sDrop,
+                                `දශම තිතට පසු පළමු යුගලය <span class="hl-cyan">${blk.pairText}</span> පහළට ගෙනෙන බැවින් උඩ පිළිතුරට <span class="hl-gold">දශම තිත (.)</span> තබා, <span class="hl-green">${blk.prevRemainder}</span> ට <span class="hl-cyan">${blk.pairText}</span> ගේන්න (<span class="hl-cyan">${blk.broughtDownDividend}</span>).`
+                            );
+                        } else {
+                            appendStepCard(
+                                guideFeed,
+                                sDrop,
+                                `ඒ <span class="hl-green">${blk.prevRemainder}</span> ට උඩ ඉතුරු <span class="hl-cyan">${blk.pairText}</span> ගේන්න (<span class="hl-cyan">${blk.broughtDownDividend}</span>).`
+                            );
+                        }
+
+                        if (prevRef && prevRef.nextPairSpan) {
+                            animateTokenMove(pairDigitTracks[idx], prevRef.nextPairSpan, blk.pairText, true, () => {
+                                prevRef.nextPairSpan.classList.add('landed');
+                            });
+                        }
+                    });
+
+                    const sLeftAdd = stepCounter++;
+                    stepQueue.push(() => {
+                        if (prevRef && prevRef.addRowEl) {
+                            prevRef.addRowEl.classList.add('show');
+                        }
+                        divisorEl.classList.add('show');
+
+                        appendStepCard(
+                            guideFeed,
+                            sLeftAdd,
+                            `වම් පැත්තේ <span class="hl-gold">${prevRef.blk.leftTopVal}</span> ට <span class="hl-gold">${prevRef.blk.leftAddVal}</span> ක් එකතු කර <span class="hl-cyan">${blk.doubledBase}</span> සාදන්න.`
+                        );
+                    });
+
+                    const sFindDigit = stepCounter++;
+                    stepQueue.push(() => {
+                        if (appendedDigitEl) appendedDigitEl.classList.add('show');
+
+                        if (blk.doubledBase === 0n) {
+                            appendStepCard(
+                                guideFeed,
+                                sFindDigit,
+                                `වම් පැත්තේ අගය <span class="hl-cyan">0</span> බැවින් <span class="hl-cyan">${blk.broughtDownDividend}</span> ට සමාන හෝ ඊට ළඟම වර්ග ගුණිතය (<span class="hl-gold">${trialChecks.join(', ')}</span>) සලකා ඉලක්කම <span class="hl-gold">${blk.digit}</span> (<span class="hl-gold">${blk.leftTopVal}</span>) ගන්න.`
+                            );
+                            return;
+                        }
+
+                        const leadingPart = blk.broughtDownDividend / 10n;
+                        let estimatedD = Number(leadingPart / blk.doubledBase);
+                        if (estimatedD > 9) estimatedD = 9;
+
+                        appendStepCard(
+                            guideFeed,
+                            sFindDigit,
+                            `ඒ <span class="hl-cyan">${blk.doubledBase}</span> ට උත්තරේ <span class="hl-cyan">${blk.broughtDownDividend}</span> හෝ ඊට ළඟම ගුණිතය කල්පනා කර එකතු කරන්න.<br>💡 <span class="hl-cyan">${blk.broughtDownDividend}</span> හි අග ඉලක්කම වසා <span class="hl-cyan">${leadingPart} ÷ ${blk.doubledBase} ≈ ${estimatedD}</span> ලෙස ගනී. පරීක්ෂාව: <span class="hl-gold">${trialChecks.join(', ')}</span> → ඉලක්කම <span class="hl-gold">${blk.digit}</span> (<span class="hl-gold">${blk.leftTopVal}</span>).`
+                        );
+                    });
+
+                    const sWriteTop = stepCounter++;
+                    stepQueue.push(() => {
+                        appendStepCard(
+                            guideFeed,
+                            sWriteTop,
+                            `සොයාගත් <span class="hl-gold">${blk.digit}</span> උඩින් පිළිතුරට ලියන්න.`
+                        );
+                        animateTokenMove(divisorEl, qDigitEls[idx], String(blk.digit), false, () => {
+                            qDigitEls[idx].classList.add('show');
+                        });
+                    });
+
+                    const sMult = stepCounter++;
+                    stepQueue.push(() => {
+                        subLineEl.classList.add('show');
+                        appendStepCard(
+                            guideFeed,
+                            sMult,
+                            `<span class="hl-gold">${blk.leftTopVal}</span>, <span class="hl-gold">${blk.digit}</span> න් ගුණ කර උත්තරය <span class="hl-cyan">${blk.broughtDownDividend}</span> ට යටින් ලියන්න.`
+                        );
+                    });
+
+                    const sSubNext = stepCounter++;
+                    stepQueue.push(() => {
+                        if (remRowEl) remRowEl.classList.add('show');
+                        appendStepCard(
+                            guideFeed,
+                            sSubNext,
+                            `<span class="hl-cyan">${blk.broughtDownDividend}</span> න් <span class="hl-gold">${blk.product}</span> අඩු කර ඉතිරිය <span class="hl-green">${blk.remainder}</span> යටින් ලියන්න.`
+                        );
+                    });
+                }
+            });
+
+            stepQueue.push(() => {
+                pairUnitEls.forEach(u => {
+                    u.classList.remove('active');
+                    u.classList.add('done');
+                });
+                guideFeed.querySelectorAll('.st-guide-card').forEach(c => c.classList.remove('current-step'));
+                dock.classList.add('visible');
+                summary.classList.add('visible');
+            });
+
+            totalStepsCount = stepQueue.length;
+            updateStepCounterUI();
+
+            triggerNextStep();
+        }
+
+        function runSchoolMethod() {
+            const input = document.getElementById('custom-num-input');
+            const decSelect = document.getElementById('decimal-places-select');
+            let rawVal = input.value.trim();
+
+            if (!rawVal || isNaN(Number(rawVal)) || Number(rawVal) < 0) {
+                rawVal = '0.0625';
+                input.value = rawVal;
+            }
+
+            const parsed = parseAndPairNumber(rawVal, decSelect.value);
+            input.value = parsed.displayInput;
+
+            const decSuffix = parsed.decPairCount > 0 ? ` (දශමස්ථාන ${parsed.decPairCount})` : '';
+            document.getElementById('custom-ladder-title').textContent = `📐 √${parsed.displayInput} සෙවීම${decSuffix}`;
+            renderSchoolMethod(parsed);
+        }
+
+        function loadPreset(valStr, decPlaces) {
+            document.getElementById('custom-num-input').value = valStr;
+            document.getElementById('decimal-places-select').value = String(decPlaces);
+            runSchoolMethod();
+        }
+
+        function pickRandomSquare() {
+            const samples = [
+                { val: '0.0625', dec: '2' },
+                { val: '85.124', dec: '3' },
+                { val: '2737', dec: '3' },
+                { val: '1764', dec: '0' },
+                { val: '15.625', dec: '3' },
+                { val: '2', dec: '3' },
+                { val: '3', dec: '3' },
+                { val: '125.44', dec: '1' },
+                { val: '4096', dec: '0' },
+                { val: '19.8', dec: '3' }
+            ];
+            const input = document.getElementById('custom-num-input');
+            const currentVal = input.value.trim();
+            let pick = samples[Math.floor(Math.random() * samples.length)];
+            if (pick.val === currentVal) {
+                pick = samples[(samples.indexOf(pick) + 1) % samples.length];
+            }
+            loadPreset(pick.val, pick.dec);
+        }
+
+        window.onload = function () {
+            runSchoolMethod();
+        };
+    </script>
+
+</body>
+
+</html>

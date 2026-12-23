@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>වර්ගමූලය සෙවීම - ප්‍රථමක සාධක ක්‍රමය</title>
+    <style>
+        :root {
+            --cabinet-bg: #1e293b;
+            --screen-bg: #f8fafc;
+            --ladder-bg: #0f2942;
+            --ladder-bg-2: #0a1d30;
+            --primary: #4f46e5;
+            --primary-3d: #3730a3;
+            --gold: #f59e0b;
+            --gold-3d: #b45309;
+            --pause-bg: #0ea5e9;
+            --pause-3d: #0369a1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans Sinhala', 'Iskoola Pota', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #3b82f6 0%, #1d4ed8 45%, #1e1b4b 100%);
+            color: var(--text-main);
+            padding: 18px 12px 36px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body.is-paused .paused-anim {
+            animation-play-state: paused !important;
+        }
+
+        .game-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 940px;
+            margin: 0 auto;
+            background: var(--cabinet-bg);
+            border: 4px solid #475569;
+            border-radius: 26px;
+            padding: 16px;
+            box-shadow:
+                0 20px 45px rgba(15, 23, 42, 0.55),
+                inset 0 2px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .hud-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            border: 2px solid #334155;
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            color: #ffffff;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .game-icon {
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #1e1b4b;
+            box-shadow: 0 4px 0 #c2410c;
+        }
+
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .game-screen {
+            background: var(--screen-bg);
+            border-radius: 20px;
+            padding: 20px;
+            border: 3px solid #e2e8f0;
+            box-shadow: inset 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+
+        .board-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 4px;
+        }
+
+        .board-sub {
+            color: var(--text-muted);
+            font-size: 0.94rem;
+            margin-bottom: 16px;
+        }
+
+        .controls-bar {
+            display: flex;
+            align-items: stretch;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            min-width: 140px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 800;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-group-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .g-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 11px 18px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .g-btn:hover {
+            filter: brightness(1.05);
+            transform: translateY(-2px);
+        }
+
+        .g-btn:active {
+            transform: translateY(4px);
+        }
+
+        .g-btn-gold {
+            background: linear-gradient(180deg, #fbbf24 0%, var(--gold) 100%);
+            color: #1e1b4b;
+            box-shadow: 0 5px 0 var(--gold-3d);
+        }
+
+        .g-btn-gold:active {
+            box-shadow: 0 1px 0 var(--gold-3d);
+        }
+
+        .g-btn-random {
+            background: linear-gradient(180deg, #6366f1 0%, var(--primary) 100%);
+            color: #ffffff;
+            box-shadow: 0 5px 0 var(--primary-3d);
+        }
+
+        .g-btn-random:active {
+            box-shadow: 0 1px 0 var(--primary-3d);
+        }
+
+        .g-btn-pause {
+            background: linear-gradient(180deg, #38bdf8 0%, var(--pause-bg) 100%);
+            color: #0f172a;
+            box-shadow: 0 5px 0 var(--pause-3d);
+        }
+
+        .g-btn-pause:active {
+            box-shadow: 0 1px 0 var(--pause-3d);
+        }
+
+        .g-btn-pause.paused-state {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            color: #052e16;
+            box-shadow: 0 5px 0 #15803d;
+        }
+
+        /* ============================================================
+           DARK CHALKBOARD / ARCADE SQUARE ROOT LADDER
+           ============================================================ */
+        .ladder-panel {
+            background: linear-gradient(180deg, var(--ladder-bg) 0%, var(--ladder-bg-2) 100%);
+            border: 4px solid #1e3a5f;
+            border-radius: 20px;
+            padding: 20px 16px;
+            color: #ffffff;
+            box-shadow:
+                0 12px 28px rgba(10, 29, 48, 0.45),
+                inset 0 2px 12px rgba(56, 189, 248, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ladder-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+        }
+
+        .ladder-header {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .ladder-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #7dd3fc;
+        }
+
+        .ladder-stage {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .ladder-row {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 70px;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+            position: relative;
+        }
+
+        .ladder-row.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .divisor-col {
+            width: 68px;
+            min-width: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .divisor-pill {
+            min-width: 44px;
+            height: 42px;
+            padding: 0 11px;
+            border-radius: 13px;
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+            color: #1e1b4b;
+            border: 2px solid #fef3c7;
+            box-shadow: 0 4px 0 #b45309, 0 0 12px rgba(245, 158, 11, 0.35);
+            font-size: 1.25rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.45);
+            transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .divisor-pill.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .quotient-cell {
+            width: 108px;
+            min-width: 108px;
+            min-height: 70px;
+            border-left: 4px solid #ffffff;
+            border-bottom: 4px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            padding: 6px 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quotient-cell.final-one {
+            border-left: 4px solid transparent;
+            border-bottom: none;
+            color: #4ade80;
+            font-size: 1.9rem;
+            text-shadow: 0 0 16px rgba(74, 222, 128, 0.55);
+        }
+
+        .step-flow {
+            flex: 1;
+            min-width: 0;
+            padding-left: 16px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+        }
+
+        .step-note {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            line-height: 1.4;
+            opacity: 0;
+            transform: translateX(8px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+
+        .step-note.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .step-note.final-note {
+            color: #86efac;
+            font-weight: 700;
+        }
+
+        .curve-arrow-svg {
+            position: absolute;
+            top: 50%;
+            left: 56px;
+            width: 124px;
+            height: 46px;
+            transform: translateY(-50%);
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            overflow: visible;
+        }
+
+        .curve-arrow-svg.active {
+            opacity: 1;
+        }
+
+        .curve-path {
+            fill: none;
+            stroke: #fbbf24;
+            stroke-width: 3.2;
+            stroke-linecap: round;
+            filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.7));
+        }
+
+        .curve-head {
+            fill: #fbbf24;
+            filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.75));
+        }
+
+        /* ============================================================
+           SQUARE ROOT PAIRING & EXTRACTION DOCK
+           ============================================================ */
+        .equation-dock {
+            position: relative;
+            z-index: 1;
+            margin-top: 24px;
+            padding: 18px 16px;
+            background: rgba(15, 23, 42, 0.82);
+            border: 2px solid #38bdf8;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.85s ease, transform 0.85s ease;
+        }
+
+        .equation-dock.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .equation-label {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #7dd3fc;
+            text-align: center;
+        }
+
+        .radical-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .radical-prefix {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #38bdf8;
+            margin-right: 2px;
+        }
+
+        .radical-box {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-top: 3px solid #38bdf8;
+            border-left: 3px solid #38bdf8;
+            border-radius: 10px 0 0 0;
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .factor-pair-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 8px;
+            border-radius: 14px;
+            border: 2px solid transparent;
+            transition: all 0.5s ease;
+        }
+
+        .factor-pair-group.paired {
+            border-color: #4ade80;
+            background: rgba(74, 222, 128, 0.14);
+            box-shadow: 0 0 14px rgba(74, 222, 128, 0.25);
+        }
+
+        .factor-pair-group.unpaired {
+            border-color: #f87171;
+            background: rgba(248, 113, 113, 0.14);
+        }
+
+        .slot-badge {
+            min-width: 42px;
+            height: 40px;
+            padding: 0 11px;
+            border-radius: 12px;
+            border: 2px dashed #fbbf24;
+            background: rgba(251, 191, 36, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.18rem;
+            color: #fbbf24;
+            transition: all 0.4s ease;
+        }
+
+        .slot-badge.filled {
+            border: 2px solid #fef3c7;
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+            color: #1e1b4b;
+            box-shadow: 0 4px 0 #b45309, 0 0 12px rgba(245, 158, 11, 0.45);
+            animation: popLand 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Root Extraction Row */
+        .root-extract-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.18);
+            width: 100%;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+
+        .root-extract-row.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .root-slot {
+            min-width: 44px;
+            height: 42px;
+            padding: 0 12px;
+            border-radius: 12px;
+            border: 2px dashed #4ade80;
+            background: rgba(74, 222, 128, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.22rem;
+            color: #4ade80;
+        }
+
+        .root-slot.filled {
+            border: 2px solid #dcfce7;
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 0 #0369a1;
+            animation: popLand 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popLand {
+            0% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+
+        .equation-symbol {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #fbbf24;
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .equation-symbol.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .equation-result {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #052e16;
+            background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+            padding: 5px 16px;
+            border-radius: 13px;
+            border: 2px solid #dcfce7;
+            box-shadow: 0 4px 0 #15803d, 0 0 16px rgba(74, 222, 128, 0.45);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .equation-result.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .flying-badge {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+            color: #1e1b4b;
+            border: 2px solid #fef3c7;
+            border-radius: 13px;
+            font-weight: 900;
+            font-size: 1.22rem;
+            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.55);
+            transition: left 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        top 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        width 1.35s ease,
+                        height 1.35s ease;
+        }
+
+        .flying-badge.blue-flyer {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            color: #ffffff;
+            border-color: #e0f2fe;
+            box-shadow: 0 10px 24px rgba(56, 189, 248, 0.55);
+        }
+
+        /* Final Summary Block */
+        .ladder-summary {
+            position: relative;
+            z-index: 1;
+            margin-top: 16px;
+            padding: 16px 18px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 16px;
+            color: #e0f2fe;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.85s ease, transform 0.85s ease;
+        }
+
+        .ladder-summary.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .summary-status {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fde047;
+            margin-bottom: 4px;
+        }
+
+        .summary-status.warn {
+            color: #fca5a5;
+        }
+
+        .summary-factors {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .summary-product {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #86efac;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px 8px 28px;
+            }
+
+            .game-shell {
+                padding: 12px;
+                border-radius: 20px;
+                border-width: 3px;
+            }
+
+            .hud-bar {
+                padding: 12px 14px;
+                border-radius: 14px;
+            }
+
+            .brand-title {
+                font-size: 1.12rem;
+            }
+
+            .brand-sub {
+                font-size: 0.78rem;
+            }
+
+            .game-screen {
+                padding: 14px;
+                border-radius: 16px;
+            }
+
+            .board-title {
+                font-size: 1.1rem;
+            }
+
+            .controls-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn-group-actions {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+
+            .g-btn {
+                padding: 10px 8px;
+                font-size: 0.86rem;
+                width: 100%;
+            }
+
+            .ladder-panel {
+                padding: 14px 10px;
+                border-radius: 16px;
+            }
+
+            .ladder-row {
+                min-height: 62px;
+            }
+
+            .divisor-col {
+                width: 50px;
+                min-width: 50px;
+                padding-right: 8px;
+            }
+
+            .divisor-pill {
+                min-width: 36px;
+                height: 36px;
+                font-size: 1.05rem;
+                border-radius: 10px;
+            }
+
+            .quotient-cell {
+                width: 76px;
+                min-width: 76px;
+                min-height: 62px;
+                font-size: 1.3rem;
+                border-left-width: 3px;
+                border-bottom-width: 3px;
+                padding: 4px;
+            }
+
+            .quotient-cell.final-one {
+                font-size: 1.5rem;
+                border-left-width: 3px;
+            }
+
+            .step-flow {
+                padding-left: 10px;
+            }
+
+            .step-note {
+                font-size: 0.85rem;
+                line-height: 1.35;
+            }
+
+            .curve-arrow-svg {
+                left: 42px;
+                width: 92px;
+                height: 42px;
+            }
+
+            .slot-badge, .root-slot {
+                min-width: 36px;
+                height: 35px;
+                font-size: 1rem;
+                padding: 0 8px;
+            }
+
+            .equation-result {
+                font-size: 1.15rem;
+                padding: 4px 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-shell">
+    <div class="hud-bar">
+        <div class="brand-box">
+            <div class="game-icon">√</div>
+            <div>
+                <div class="brand-title">වර්ගමූලය සෙවීම — පියවරෙන් පියවර</div>
+                <div class="brand-sub">Square Root by Prime Factorization</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-screen">
+        <div class="board-title">🪜 ප්‍රථමක සාධක ඇසුරෙන් වර්ගමූලය සෙවීම</div>
+        <div class="board-sub">පූර්ණ වර්ග සංඛ්‍යාවක් ඇතුළත් කර හෝ අහඹු සංඛ්‍යාවක් තෝරා එහි ප්‍රථමක සාධක යුගල වී වර්ගමූලය ලැබෙන ආකාරය බලන්න.</div>
+
+        <div class="controls-bar">
+            <input type="number" id="custom-num-input" value="144" min="4" max="10000" placeholder="4 - 10000 අතර සංඛ්‍යාවක්">
+            <div class="btn-group-actions">
+                <button class="g-btn g-btn-gold" onclick="runCustomLadder()">▶ පෙන්වන්න</button>
+                <button class="g-btn g-btn-random" onclick="pickRandomSquare()">🎲 අහඹු</button>
+                <button class="g-btn g-btn-pause" id="pause-btn" onclick="togglePlayPause()">⏸ නවතන්න</button>
+            </div>
+        </div>
+
+        <div class="ladder-panel" id="custom-ladder-wrapper">
+            <div class="ladder-header">
+                <div class="ladder-title" id="custom-ladder-title">🪜 √144 සෙවීමේ පියවර</div>
+            </div>
+            <div class="ladder-stage" id="custom-ladder-stage"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Pausable Timer Scheduler
+    class PausableScheduler {
+        constructor() {
+            this.tasks = [];
+            this.paused = false;
+            this.lastTick = performance.now();
+            this.rafId = null;
+            this.loop = this.loop.bind(this);
+        }
+
+        clear() {
+            this.tasks = [];
+            if (this.rafId) {
+                cancelAnimationFrame(this.rafId);
+                this.rafId = null;
+            }
+            this.paused = false;
+            document.body.classList.remove('is-paused');
+            updatePauseButtonUI(false);
+            document.querySelectorAll('.flying-badge').forEach(el => el.remove());
+        }
+
+        schedule(fn, delayMs) {
+            this.tasks.push({
+                remaining: delayMs,
+                fn: fn,
+                done: false
+            });
+            if (!this.rafId) {
+                this.lastTick = performance.now();
+                this.rafId = requestAnimationFrame(this.loop);
+            }
+        }
+
+        setPaused(isPaused) {
+            if (this.paused === isPaused) return;
+            this.paused = isPaused;
+            this.lastTick = performance.now();
+            document.body.classList.toggle('is-paused', isPaused);
+            updatePauseButtonUI(isPaused);
+
+            document.querySelectorAll('.flying-badge').forEach(flyer => {
+                if (isPaused) {
+                    const rect = flyer.getBoundingClientRect();
+                    flyer.style.transition = 'none';
+                    flyer.style.left = `${rect.left}px`;
+                    flyer.style.top = `${rect.top}px`;
+                } else if (flyer.dataset.targetLeft && flyer.dataset.targetTop) {
+                    const remSec = Math.max(0.2, parseFloat(flyer.dataset.remainingMs || '700') / 1000);
+                    flyer.style.transition = `left ${remSec}s cubic-bezier(0.22, 1, 0.36, 1), top ${remSec}s cubic-bezier(0.22, 1, 0.36, 1), width ${remSec}s ease, height ${remSec}s ease`;
+                    requestAnimationFrame(() => {
+                        flyer.style.left = flyer.dataset.targetLeft;
+                        flyer.style.top = flyer.dataset.targetTop;
+                        flyer.style.width = flyer.dataset.targetWidth;
+                        flyer.style.height = flyer.dataset.targetHeight;
+                    });
+                }
+            });
+        }
+
+        loop(now) {
+            const dt = now - this.lastTick;
+            this.lastTick = now;
+
+            if (!this.paused) {
+                for (let i = 0; i < this.tasks.length; i++) {
+                    const task = this.tasks[i];
+                    if (!task.done) {
+                        task.remaining -= dt;
+                        if (task.remaining <= 0) {
+                            task.done = true;
+                            task.fn();
+                        }
+                    }
+                }
+                document.querySelectorAll('.flying-badge').forEach(flyer => {
+                    if (flyer.dataset.remainingMs) {
+                        flyer.dataset.remainingMs = Math.max(0, parseFloat(flyer.dataset.remainingMs) - dt);
+                    }
+                });
+            }
+
+            const hasPending = this.tasks.some(t => !t.done) || document.querySelector('.flying-badge') !== null;
+            if (hasPending) {
+                this.rafId = requestAnimationFrame(this.loop);
+            } else {
+                this.rafId = null;
+            }
+        }
+    }
+
+    const scheduler = new PausableScheduler();
+
+    function updatePauseButtonUI(isPaused) {
+        const btn = document.getElementById('pause-btn');
+        if (!btn) return;
+        if (isPaused) {
+            btn.textContent = '▶ දිගටම';
+            btn.classList.add('paused-state');
+        } else {
+            btn.textContent = '⏸ නවතන්න';
+            btn.classList.remove('paused-state');
+        }
+    }
+
+    function togglePlayPause() {
+        scheduler.setPaused(!scheduler.paused);
+    }
+
+    function getSmallestPrimeFactor(n) {
+        if (n % 2 === 0) return 2;
+        for (let i = 3; i * i <= n; i += 2) {
+            if (n % i === 0) return i;
+        }
+        return n;
+    }
+
+    function buildLadderSteps(num) {
+        const rows = [];
+        let current = num;
+        const primeFactors = [];
+        let stepIndex = 0;
+
+        while (current > 1) {
+            const p = getSmallestPrimeFactor(current);
+            primeFactors.push(p);
+
+            const noteText = stepIndex === 0
+                ? 'බෙදිය හැකි කුඩාම ප්‍රථමක සංඛ්‍යාවෙන් බෙදනවා'
+                : 'නැවත බෙදිය හැකි කුඩාම ප්‍රථමක සංඛ්‍යාවෙන් බෙදනවා';
+
+            rows.push({
+                divisor: p,
+                dividend: current,
+                note: noteText,
+                isFinal: false
+            });
+
+            current = current / p;
+            stepIndex++;
+        }
+
+        rows.push({
+            divisor: null,
+            dividend: 1,
+            note: 'බෙදීම අවසන් — දැන් සමාන සාධක යුගල (Pairs) කරමු',
+            isFinal: true
+        });
+
+        return { rows, primeFactors };
+    }
+
+    function groupFactorsForSquareRoot(factors) {
+        const groups = [];
+        let i = 0;
+        let isPerfectSquare = true;
+
+        while (i < factors.length) {
+            if (i + 1 < factors.length && factors[i] === factors[i + 1]) {
+                groups.push({
+                    factors: [factors[i], factors[i + 1]],
+                    isPair: true,
+                    rootFactor: factors[i]
+                });
+                i += 2;
+            } else {
+                groups.push({
+                    factors: [factors[i]],
+                    isPair: false,
+                    rootFactor: null
+                });
+                isPerfectSquare = false;
+                i += 1;
+            }
+        }
+        return { groups, isPerfectSquare };
+    }
+
+    function createCurvedArrowSvg() {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 130 48');
+        svg.setAttribute('class', 'curve-arrow-svg');
+
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M 122 24 C 95 2, 42 2, 10 24');
+        path.setAttribute('class', 'curve-path');
+
+        const head = document.createElementNS(ns, 'polygon');
+        head.setAttribute('points', '4,27 17,27 11,17');
+        head.setAttribute('class', 'curve-head');
+
+        svg.appendChild(path);
+        svg.appendChild(head);
+        return svg;
+    }
+
+    function flyBadgeToTarget(sourceBadge, targetSlot, value, isBlue, onLandCallback) {
+        if (!sourceBadge || !targetSlot || !document.body.contains(sourceBadge)) return;
+
+        const startRect = sourceBadge.getBoundingClientRect();
+        const endRect = targetSlot.getBoundingClientRect();
+        const flightMs = 1350;
+
+        if (startRect.width === 0 || endRect.width === 0) {
+            targetSlot.textContent = value;
+            targetSlot.classList.add('filled');
+            if (onLandCallback) onLandCallback();
+            return;
+        }
+
+        const flyer = document.createElement('div');
+        flyer.className = isBlue ? 'flying-badge blue-flyer' : 'flying-badge';
+        flyer.textContent = value;
+        flyer.style.left = `${startRect.left}px`;
+        flyer.style.top = `${startRect.top}px`;
+        flyer.style.width = `${startRect.width}px`;
+        flyer.style.height = `${startRect.height}px`;
+        flyer.dataset.targetLeft = `${endRect.left}px`;
+        flyer.dataset.targetTop = `${endRect.top}px`;
+        flyer.dataset.targetWidth = `${endRect.width}px`;
+        flyer.dataset.targetHeight = `${endRect.height}px`;
+        flyer.dataset.remainingMs = String(flightMs);
+        document.body.appendChild(flyer);
+
+        sourceBadge.style.transform = 'scale(1.15)';
+        scheduler.schedule(() => {
+            if (sourceBadge) sourceBadge.style.transform = 'scale(1)';
+        }, 300);
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                flyer.style.left = flyer.dataset.targetLeft;
+                flyer.style.top = flyer.dataset.targetTop;
+                flyer.style.width = flyer.dataset.targetWidth;
+                flyer.style.height = flyer.dataset.targetHeight;
+            });
+        });
+
+        scheduler.schedule(() => {
+            flyer.remove();
+            targetSlot.textContent = value;
+            targetSlot.classList.add('filled');
+            if (onLandCallback) onLandCallback();
+        }, flightMs);
+    }
+
+    function renderAnimatedSquareRoot(num) {
+        scheduler.clear();
+        const panelEl = document.getElementById('custom-ladder-wrapper');
+        const container = document.getElementById('custom-ladder-stage');
+        container.innerHTML = '';
+
+        const existingDock = panelEl.querySelector('.equation-dock');
+        if (existingDock) existingDock.remove();
+        const existingSummary = panelEl.querySelector('.ladder-summary');
+        if (existingSummary) existingSummary.remove();
+
+        const { rows, primeFactors } = buildLadderSteps(num);
+        const { groups, isPerfectSquare } = groupFactorsForSquareRoot(primeFactors);
+        const rowStepDuration = 2200;
+        const sourceBadges = [];
+
+        rows.forEach((item, idx) => {
+            const rowStartMs = idx * rowStepDuration;
+
+            const rowEl = document.createElement('div');
+            rowEl.className = 'ladder-row';
+
+            const divCol = document.createElement('div');
+            divCol.className = 'divisor-col';
+
+            let pill = null;
+            if (item.divisor !== null) {
+                pill = document.createElement('div');
+                pill.className = 'divisor-pill';
+                pill.textContent = item.divisor;
+                divCol.appendChild(pill);
+                sourceBadges.push({ el: pill, val: item.divisor });
+            }
+            rowEl.appendChild(divCol);
+
+            const qCell = document.createElement('div');
+            qCell.className = 'quotient-cell';
+            if (item.isFinal) qCell.classList.add('final-one');
+            qCell.textContent = item.dividend;
+            rowEl.appendChild(qCell);
+
+            const stepFlow = document.createElement('div');
+            stepFlow.className = 'step-flow';
+
+            const noteEl = document.createElement('div');
+            noteEl.className = 'step-note';
+            if (item.isFinal) noteEl.classList.add('final-note');
+            noteEl.textContent = item.note;
+            stepFlow.appendChild(noteEl);
+
+            rowEl.appendChild(stepFlow);
+
+            let curveSvg = null;
+            if (!item.isFinal) {
+                curveSvg = createCurvedArrowSvg();
+                rowEl.appendChild(curveSvg);
+            }
+
+            container.appendChild(rowEl);
+
+            scheduler.schedule(() => {
+                rowEl.classList.add('show');
+                noteEl.classList.add('visible');
+            }, rowStartMs);
+
+            if (!item.isFinal && curveSvg && pill) {
+                scheduler.schedule(() => {
+                    curveSvg.classList.add('active');
+                }, rowStartMs + 650);
+
+                scheduler.schedule(() => {
+                    curveSvg.classList.remove('active');
+                    pill.classList.add('visible');
+                }, rowStartMs + 1550);
+            }
+        });
+
+        // Build Square Root Grouping & Extraction Dock
+        const dock = document.createElement('div');
+        dock.className = 'equation-dock';
+
+        const dockLabel = document.createElement('div');
+        dockLabel.className = 'equation-label';
+        dockLabel.textContent = 'පියවර 1: වර්ගමූල ලකුණ තුළ ප්‍රථමක සාධක යුගල (Pairs) කිරීම';
+        dock.appendChild(dockLabel);
+
+        const radicalWrapper = document.createElement('div');
+        radicalWrapper.className = 'radical-wrapper';
+
+        const radPrefix = document.createElement('span');
+        radPrefix.className = 'radical-prefix';
+        radPrefix.textContent = `√${num} = √`;
+        radicalWrapper.appendChild(radPrefix);
+
+        const radicalBox = document.createElement('div');
+        radicalBox.className = 'radical-box';
+
+        const targetSlots = [];
+        const multiplySymbols = [];
+        const pairContainers = [];
+
+        groups.forEach((grp, gIdx) => {
+            const pairBox = document.createElement('div');
+            pairBox.className = 'factor-pair-group';
+            const grpSlots = [];
+
+            grp.factors.forEach((factor, fIdx) => {
+                const slot = document.createElement('div');
+                slot.className = 'slot-badge';
+                slot.textContent = '?';
+                pairBox.appendChild(slot);
+                targetSlots.push(slot);
+                grpSlots.push(slot);
+
+                if (fIdx < grp.factors.length - 1) {
+                    const innerMul = document.createElement('span');
+                    innerMul.className = 'equation-symbol';
+                    innerMul.textContent = '×';
+                    pairBox.appendChild(innerMul);
+                    multiplySymbols.push(innerMul);
+                }
+            });
+
+            radicalBox.appendChild(pairBox);
+            pairContainers.push({ el: pairBox, group: grp, slots: grpSlots });
+
+            if (gIdx < groups.length - 1) {
+                const outerMul = document.createElement('span');
+                outerMul.className = 'equation-symbol';
+                outerMul.textContent = '×';
+                radicalBox.appendChild(outerMul);
+                multiplySymbols.push(outerMul);
+            }
+        });
+
+        radicalWrapper.appendChild(radicalBox);
+        dock.appendChild(radicalWrapper);
+
+        // Extraction Row (only if Perfect Square)
+        const extractRow = document.createElement('div');
+        extractRow.className = 'root-extract-row';
+        const rootSlots = [];
+        const rootSymbols = [];
+        let finalRootBox = null;
+        const rootValue = Math.round(Math.sqrt(num));
+
+        if (isPerfectSquare) {
+            const eqPrefix = document.createElement('span');
+            eqPrefix.className = 'radical-prefix';
+            eqPrefix.textContent = `√${num} =`;
+            extractRow.appendChild(eqPrefix);
+
+            groups.forEach((grp, idx) => {
+                const rSlot = document.createElement('div');
+                rSlot.className = 'root-slot';
+                rSlot.textContent = '?';
+                extractRow.appendChild(rSlot);
+                rootSlots.push(rSlot);
+
+                if (idx < groups.length - 1) {
+                    const rMul = document.createElement('span');
+                    rMul.className = 'equation-symbol';
+                    rMul.textContent = '×';
+                    extractRow.appendChild(rMul);
+                    rootSymbols.push(rMul);
+                }
+            });
+
+            if (groups.length > 1) {
+                const rEq = document.createElement('span');
+                rEq.className = 'equation-symbol';
+                rEq.textContent = '=';
+                extractRow.appendChild(rEq);
+                rootSymbols.push(rEq);
+            }
+
+            finalRootBox = document.createElement('div');
+            finalRootBox.className = 'equation-result';
+            finalRootBox.textContent = rootValue;
+            extractRow.appendChild(finalRootBox);
+
+            dock.appendChild(extractRow);
+        }
+
+        panelEl.appendChild(dock);
+
+        // Build Summary Panel
+        const summary = document.createElement('div');
+        summary.className = 'ladder-summary';
+
+        if (isPerfectSquare) {
+            const pairStrings = groups.map(g => `(${g.factors.join(' × ')})`).join(' × ');
+            const rootFactors = groups.map(g => g.rootFactor);
+            summary.innerHTML = `
+                <div class="summary-status">✅ ${num} යනු පූර්ණ වර්ග සංඛ්‍යාවකි!</div>
+                <div class="summary-factors">සාධක යුගල (Pairs): ${num} = ${pairStrings}</div>
+                <div class="summary-product">වර්ගමූලය: √${num} = ${rootFactors.join(' × ')}${rootFactors.length > 1 ? ` = ${rootValue}` : ''}</div>
+            `;
+        } else {
+            summary.innerHTML = `
+                <div class="summary-status warn">⚠️ ${num} යනු පූර්ණ වර්ග සංඛ්‍යාවක් නොවේ!</div>
+                <div class="summary-factors">ප්‍රථමක සාධක: ${primeFactors.join(' × ')}</div>
+                <div class="summary-product">සියලුම සාධක දෙක බැගින් සමාන යුගල (Pairs) වලට වෙන් කළ නොහැකි නිසා පූර්ණ සංඛ්‍යාත්මක වර්ගමූලයක් නොමැත.</div>
+            `;
+        }
+        panelEl.appendChild(summary);
+
+        // Timeline Execution
+        const ladderFinishMs = rows.length * rowStepDuration;
+
+        scheduler.schedule(() => {
+            dock.classList.add('visible');
+        }, ladderFinishMs);
+
+        // Step A: Fly factors from ladder into radical box
+        sourceBadges.forEach((item, i) => {
+            const flyStartMs = ladderFinishMs + 750 + (i * 1550);
+            scheduler.schedule(() => {
+                flyBadgeToTarget(item.el, targetSlots[i], item.val, false, () => {
+                    if (i < multiplySymbols.length) {
+                        multiplySymbols[i].classList.add('visible');
+                    }
+
+                    // Once all factors land inside √ box
+                    if (i === sourceBadges.length - 1) {
+                        // Highlight pairs
+                        scheduler.schedule(() => {
+                            pairContainers.forEach(pc => {
+                                pc.el.classList.add(pc.group.isPair ? 'paired' : 'unpaired');
+                            });
+                        }, 550);
+
+                        if (isPerfectSquare) {
+                            // Step B: Reveal extraction row and fly one factor from each pair
+                            scheduler.schedule(() => {
+                                dockLabel.textContent = 'පියවර 2: සෑම යුගලයකින්ම එක් සාධකයක් බැගින් පිටතට ගෙන ගුණ කිරීම';
+                                extractRow.classList.add('visible');
+                            }, 1350);
+
+                            pairContainers.forEach((pc, pIdx) => {
+                                const extractStartMs = 2000 + (pIdx * 1550);
+                                scheduler.schedule(() => {
+                                    flyBadgeToTarget(pc.slots[0], rootSlots[pIdx], pc.group.rootFactor, true, () => {
+                                        if (pIdx < rootSymbols.length) {
+                                            rootSymbols[pIdx].classList.add('visible');
+                                        }
+                                        if (pIdx === pairContainers.length - 1) {
+                                            scheduler.schedule(() => {
+                                                if (finalRootBox) finalRootBox.classList.add('visible');
+                                            }, 450);
+                                            scheduler.schedule(() => {
+                                                summary.classList.add('visible');
+                                            }, 950);
+                                        }
+                                    });
+                                }, extractStartMs);
+                            });
+                        } else {
+                            scheduler.schedule(() => {
+                                summary.classList.add('visible');
+                            }, 1300);
+                        }
+                    }
+                });
+            }, flyStartMs);
+        });
+    }
+
+    function runCustomLadder() {
+        const input = document.getElementById('custom-num-input');
+        let val = parseInt(input.value, 10);
+        if (isNaN(val) || val < 4) {
+            val = 144;
+            input.value = 144;
+        } else if (val > 10000) {
+            val = 10000;
+            input.value = 10000;
+        }
+        document.getElementById('custom-ladder-title').textContent = `🪜 √${val} සෙවීමේ පියවර`;
+        renderAnimatedSquareRoot(val);
+    }
+
+    function pickRandomSquare() {
+        const perfectSquares = [36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 256, 324, 361, 400, 441, 484, 576, 625, 729, 900, 1024, 1296, 1764];
+        const input = document.getElementById('custom-num-input');
+        const currentVal = parseInt(input.value, 10);
+        let rand = perfectSquares[Math.floor(Math.random() * perfectSquares.length)];
+        if (rand === currentVal) {
+            rand = perfectSquares[(perfectSquares.indexOf(rand) + 1) % perfectSquares.length];
+        }
+        input.value = rand;
+        runCustomLadder();
+    }
+
+    window.onload = function() {
+        runCustomLadder();
+    };
+</script>
+
+</body>
+</html>
