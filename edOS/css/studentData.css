@@ -105,3 +105,30 @@
     padding: 4px;}
     #popupAvatar{width: 150px;height: 150px;}
   }
+
+#examTitleCheckboxes input[type="checkbox"]{
+  position: absolute;
+  opacity: 0;
+}
+  label[for^="exam-opt-"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+  label[for^="exam-opt-"] input[type="checkbox"]:checked + span {
+    display: inline-block !important;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 20px;
+    line-height: 20px;
+    font-weight: 700;
+    width: 20px;
+    height: 20px;
+  }
+  
+  label[for^="exam-opt-"] input[type="checkbox"]:checked + span::after {
+    content: "✓";
+  }
