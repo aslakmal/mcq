@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>වර්නියර් කැලිපරය (A/L Physics - SVG)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%; max-width: 100vw;
+      background: var(--bg); color: var(--text); font-family: var(--font);
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      height: 100dvh; width: 100%; max-width: 100vw;
+      overflow: hidden;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
+      z-index: 20; min-width: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .brand h1 {
+      margin: 0; font-size: 0.92rem; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 0.8rem;
+      font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      min-width: 0;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .stage-wrap {
+      position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.14) 1px, transparent 0) 0 0 / 24px 24px,
+        #0b1220;
+    }
+
+    svg#scene {
+      width: 100%; height: 100%; display: block; max-width: 100%;
+      touch-action: none; user-select: none; cursor: grab;
+    }
+    svg#scene:active { cursor: grabbing; }
+
+    .hud {
+      position: absolute; left: 8px; bottom: 8px; right: 120px;
+      display: flex; flex-wrap: wrap; gap: 6px;
+      pointer-events: none; z-index: 10;
+    }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 9px; font-size: 0.7rem; color: var(--muted);
+      font-family: var(--mono); white-space: nowrap;
+    }
+    .hud-pill strong { color: var(--accent); }
+
+    .stage-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; z-index: 10; }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.92); color: var(--text); font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; display: grid; place-items: center;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .panel {
+      background: var(--surface); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+      padding: 12px; gap: 10px; min-width: 0; min-height: 0;
+    }
+
+    .card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    }
+
+    .control { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .control-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.78rem; }
+    .control-row label { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .control-row .val { font-family: var(--mono); font-weight: 600; flex-shrink: 0; }
+    input[type="range"] { width: 100%; max-width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .input-group { display: flex; gap: 6px; min-width: 0; }
+    .input-group input[type="number"] {
+      flex: 1 1 auto; min-width: 0; width: 100%;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 6px 8px; font-family: var(--mono); font-size: 0.82rem;
+    }
+    .input-group input[type="number"]:focus { outline: none; border-color: var(--accent); }
+
+    .seg-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .seg-btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); padding: 5px 8px; border-radius: 8px; font-family: var(--mono);
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .seg-btn.active {
+      background: rgba(245, 158, 11, 0.16); color: var(--accent); border-color: var(--accent);
+    }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; cursor: pointer; }
+    .toggle-row span { min-width: 0; }
+    .toggle-row input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); }
+
+    .readout-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+    .metric .label { font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .metric .value { font-family: var(--mono); font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .metric.highlight { grid-column: 1 / -1; border-color: rgba(245, 158, 11, 0.55); }
+    .metric.highlight .value { color: var(--accent); font-size: 0.98rem; }
+
+    .formula {
+      font-family: var(--mono); font-size: 0.7rem; color: #cbd5e1;
+      background: var(--surface); border: 1px dashed var(--border);
+      padding: 6px 8px; border-radius: 8px; line-height: 1.38;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(180px, 40dvh) minmax(0, 1fr);
+      }
+
+      .panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        border-radius: 14px 14px 0 0;
+        padding: 8px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      header { padding: 7px 8px; gap: 6px; }
+      .brand h1 { font-size: 0.8rem; }
+      .btn { padding: 5px 8px; font-size: 0.74rem; }
+      .hud { right: 8px; bottom: 48px; }
+      .stage-tools { right: 8px; bottom: 8px; }
+      .readout-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>වර්නියර් කැලිපරය</h1>
+      </div>
+      <button class="btn" id="btnReset" type="button">Reset / 0</button>
+    </header>
+
+    <div class="stage-wrap">
+      <svg id="scene" viewBox="0 0 980 430" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Vernier Caliper">
+        <defs>
+          <linearGradient id="steelV" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#cbd5e1" />
+            <stop offset="35%" stop-color="#f8fafc" />
+            <stop offset="75%" stop-color="#e2e8f0" />
+            <stop offset="100%" stop-color="#94a3b8" />
+          </linearGradient>
+          <linearGradient id="jawDark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#334155" />
+            <stop offset="45%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+          <linearGradient id="jawBevel" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#64748b" />
+            <stop offset="100%" stop-color="#475569" />
+          </linearGradient>
+          <linearGradient id="sliderGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#94a3b8" />
+            <stop offset="25%" stop-color="#f8fafc" />
+            <stop offset="75%" stop-color="#e2e8f0" />
+            <stop offset="100%" stop-color="#64748b" />
+          </linearGradient>
+        </defs>
+
+        <g id="layer-viewport">
+          <!-- Layer 1: Depth Rod -->
+          <g id="part-depth-rod" data-part="depth-rod">
+            <rect id="depthRodRect" x="180" y="190" width="580" height="8" fill="#cbd5e1" stroke="#334155" stroke-width="1" />
+          </g>
+
+          <!-- Layer 2: Fixed Jaws (back) -->
+          <g id="part-fixed-jaws" data-part="main-scale">
+            <path d="M120,176 L175,176 L175,368 L158,368 L138,274 L120,224 Z"
+                  fill="url(#jawDark)" stroke="#475569" stroke-width="1.3" stroke-linejoin="round" />
+            <path d="M156,300 L175,294 L175,356 L156,356 Z" fill="url(#jawBevel)" opacity="0.75" />
+
+            <!-- Narrower & Shorter Fixed Top Internal Jaw -->
+            <path d="M130,176 L130,156 L142,156 L142,138 L142,114 L145,114 L156,138 L163,154 L163,176 Z"
+                  fill="url(#jawDark)" stroke="#475569" stroke-width="1.3" stroke-linejoin="round" />
+            <path d="M143,120 L145,120 L154,140 L154,156 L143,156 Z" fill="url(#jawBevel)" opacity="0.65" />
+          </g>
+
+          <!-- Layer 3: Moving Jaws (behind main scale & slider plate) -->
+          <g id="part-moving-jaws" data-part="vernier-scale" style="cursor:ew-resize;">
+            <g transform="translate(350, 0) scale(-1, 1)">
+              <path d="M120,176 L175,176 L175,368 L158,368 L138,274 L120,224 Z"
+                    fill="url(#jawDark)" stroke="#475569" stroke-width="1.3" stroke-linejoin="round" />
+              <path d="M156,300 L175,294 L175,356 L156,356 Z" fill="url(#jawBevel)" opacity="0.75" />
+            </g>
+
+            <!-- Narrower & Shorter Moving Top Internal Jaw (mirrored, passes fixed jaw at 0) -->
+            <g transform="translate(284, 0) scale(-1, 1)">
+              <path d="M130,176 L130,156 L142,156 L142,138 L142,114 L145,114 L156,138 L163,154 L163,176 Z"
+                    fill="url(#jawDark)" stroke="#475569" stroke-width="1.3" stroke-linejoin="round" />
+              <path d="M143,120 L145,120 L154,140 L154,156 L143,156 Z" fill="url(#jawBevel)" opacity="0.65" />
+            </g>
+          </g>
+
+          <!-- Layer 4: Main Beam & Scale Ticks (above moving jaws) -->
+          <g id="part-main-beam" data-part="main-scale">
+            <rect x="120" y="176" width="640" height="36" fill="url(#steelV)" stroke="#334155" stroke-width="1.6" />
+            <g id="mainScaleTicks"></g>
+          </g>
+
+          <!-- Layer 5: Vernier Slider Plate, Screw, Roller & Ticks (above main scale) -->
+          <g id="part-vernier-slider" data-part="vernier-scale" style="cursor:ew-resize;">
+            <rect x="242" y="144" width="14" height="18" fill="#64748b" stroke="#0f172a" stroke-width="1.2" />
+            <rect x="234" y="135" width="30" height="10" rx="3" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2" />
+
+            <rect x="156" y="160" width="194" height="18" rx="2" fill="url(#sliderGrad)" stroke="#1e293b" stroke-width="1.4" />
+            <rect x="156" y="210" width="194" height="40" rx="2" fill="url(#sliderGrad)" stroke="#1e293b" stroke-width="1.4" />
+
+            <path d="M312,250 L356,250 L356,274 Q334,284 312,272 Z" fill="#475569" stroke="#0f172a" stroke-width="1.3" />
+            <g id="vernierTicks"></g>
+          </g>
+
+          <!-- Layer 6: Static Labels (Sinhala) -->
+          <g id="part-labels-static" font-size="12" font-weight="600" fill="#e2e8f0">
+            <line x1="158" y1="368" x2="158" y2="394" stroke="#94a3b8" stroke-width="1" />
+            <text x="158" y="410" text-anchor="middle">බාහිර හකු (External Jaws)</text>
+
+            <line x1="145" y1="114" x2="145" y2="76" stroke="#94a3b8" stroke-width="1" />
+            <text x="145" y="68" text-anchor="middle">අභ්‍යන්තර හකු</text>
+
+            <line x1="565" y1="176" x2="565" y2="128" stroke="#94a3b8" stroke-width="1" />
+            <text x="565" y="121" text-anchor="middle">ප්‍රධාන පරිමාණය (Main Scale)</text>
+          </g>
+
+          <!-- Layer 7: Moving Labels -->
+          <g id="part-labels-moving" font-size="12" font-weight="600" fill="#fbbf24"></g>
+
+          <!-- Layer 8: Reading Callouts -->
+          <g id="part-callouts"></g>
+        </g>
+      </svg>
+
+      <div class="hud">
+        <div class="hud-pill">1 MSD: <strong id="hudMSD">1 mm</strong></div>
+        <div class="hud-pill">LC: <strong id="hudLC">0.1 mm</strong></div>
+      </div>
+
+      <div class="stage-tools">
+        <button class="icon-btn" id="btnZoomOut" type="button" aria-label="Zoom out">−</button>
+        <button class="icon-btn" id="btnZoomIn" type="button" aria-label="Zoom in">+</button>
+        <button class="icon-btn" id="btnResetView" type="button" aria-label="Reset view">⌖</button>
+      </div>
+    </div>
+
+    <aside class="panel" id="panel">
+      <div class="card">
+        <div class="control">
+          <div class="control-row">
+            <label for="posSlider">මිනුම (Slider)</label>
+            <span class="val" id="valPosSlider">0.0 mm</span>
+          </div>
+          <input id="posSlider" type="range" min="0" max="50" step="0.1" value="0" />
+        </div>
+
+        <div class="control">
+          <div class="control-row"><label id="manualInputLabel" for="manualInput">මිනුම (mm)</label></div>
+          <div class="input-group">
+            <input id="manualInput" type="number" step="0.1" min="0" max="50" placeholder="12.4" />
+            <button class="btn btn-primary" id="btnApplyInput" type="button">පෙන්වන්න</button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-row"><label>ඒකකය (Unit)</label></div>
+          <div class="seg-group" role="group" aria-label="Measurement unit">
+            <button class="seg-btn active" id="unitMm" type="button">mm</button>
+            <button class="seg-btn" id="unitCm" type="button">cm</button>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>කොටස්වල නම්</span>
+          <input id="toggleLabels" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>පාඨාංකය රූපයේ</span>
+          <input id="displayInfo" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="control">
+          <div class="control-row"><label for="vsdCount">වර්නියර් ඛණ්ඩ (VSD)</label><span class="val" id="valVsdCount">10</span></div>
+          <input id="vsdCount" type="range" min="10" max="20" step="10" value="10" />
+        </div>
+        <div class="control">
+          <div class="control-row"><label for="zeroError">ශුන්‍ය දෝෂය (ZE)</label><span class="val" id="valZeroError">0</span></div>
+          <input id="zeroError" type="range" min="-9" max="9" step="1" value="0" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="readout-grid">
+          <div class="metric"><div class="label">MSR</div><div class="value" id="outMSR">0 mm</div></div>
+          <div class="metric"><div class="label">VSR</div><div class="value" id="outVSR">0 div</div></div>
+          <div class="metric"><div class="label">Zero Error</div><div class="value" id="outZE">0.0 mm</div></div>
+          <div class="metric"><div class="label">Observed</div><div class="value" id="outObs">0.0 mm</div></div>
+          <div class="metric highlight"><div class="label">Corrected Reading</div><div class="value" id="outCorr">0.0 mm</div></div>
+        </div>
+        <div class="formula" id="formulaBox">Corrected = Observed − (ZE)</div>
+        <div class="btn-row">
+          <button class="btn" id="btnStepBack" type="button">−1 LC</button>
+          <button class="btn" id="btnStepFwd" type="button">+1 LC</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("scene");
+      const viewport = document.getElementById("layer-viewport");
+      const JAW_ZERO_X = 175;
+      const INNER_ZERO_X = 142;
+      const PX_PER_MM = 9;
+      const MAX_MM = 50;
+
+      const state = {
+        unit: "mm", // "mm" | "cm"
+        msdMm: 1,
+        vsdCount: 10,
+        zeroError: 0,
+        msr: 0,
+        vsr: 0,
+        showLabels: true,
+        displayInfo: true,
+        zoom: 1, panX: 0, panY: 0,
+        dragMode: 0, lastX: 0, lastY: 0, dragAccumX: 0,
+        pointers: new Map(), pinchDist: 0, pinchZoom: 1
+      };
+
+      const el = (tag, attrs = {}) => {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        return node;
+      };
+
+      const isCm = () => state.unit === "cm";
+      const precision = () => (state.vsdCount === 20 ? 2 : 1) + (isCm() ? 1 : 0);
+      const lc = () => state.msdMm / state.vsdCount;
+      const zeVal = () => state.zeroError * lc();
+      const corrVal = () => state.msr * state.msdMm + state.vsr * lc();
+      const obsVal = () => corrVal() + zeVal();
+      const toUnit = (mm) => (isCm() ? mm / 10 : mm);
+      const fromUnit = (v) => (isCm() ? v * 10 : v);
+      const fmtNum = (mm) => toUnit(mm).toFixed(precision());
+      const fmt = (mm) => `${fmtNum(mm)} ${state.unit}`;
+
+      function setFromMm(mm) {
+        const clamped = Math.max(0, Math.min(MAX_MM, mm));
+        const total = Math.round(clamped / lc());
+        state.msr = Math.floor(total / state.vsdCount);
+        state.vsr = total % state.vsdCount;
+        render();
+      }
+
+      function step(delta) {
+        const total = Math.max(0, Math.min(MAX_MM / lc(), state.msr * state.vsdCount + state.vsr + delta));
+        state.msr = Math.floor(total / state.vsdCount);
+        state.vsr = Math.round(total % state.vsdCount);
+        render();
+      }
+
+      function setUnit(unit) {
+        if (state.unit === unit) return;
+        state.unit = unit;
+        unitMm.classList.toggle("active", !isCm());
+        unitCm.classList.toggle("active", isCm());
+        manualInputLabel.textContent = `මිනුම (${state.unit})`;
+        manualInput.placeholder = isCm() ? "1.24" : "12.4";
+        manualInput.value = "";
+        render();
+      }
+
+      function render() {
+        viewport.setAttribute("transform", `translate(${state.panX}, ${state.panY}) scale(${state.zoom})`);
+
+        const corr = corrVal();
+        const obs = obsVal();
+        const ze = zeVal();
+        const shiftPx = corr * PX_PER_MM;
+
+        document.getElementById("part-moving-jaws").setAttribute("transform", `translate(${shiftPx}, 0)`);
+        document.getElementById("part-vernier-slider").setAttribute("transform", `translate(${shiftPx}, 0)`);
+        const depthRod = document.getElementById("depthRodRect");
+        depthRod.setAttribute("x", 180 + shiftPx);
+
+        const msGroup = document.getElementById("mainScaleTicks");
+        msGroup.innerHTML = "";
+        for (let i = 0; i <= 60; i++) {
+          const x = JAW_ZERO_X + i * state.msdMm * PX_PER_MM;
+          if (x > 748) break;
+          const isTen = i % 10 === 0;
+          const isFive = i % 5 === 0;
+          const len = isTen ? 16 : (isFive ? 12 : 8);
+          msGroup.appendChild(el("line", {
+            x1: x, y1: 212, x2: x, y2: 212 - len,
+            stroke: "#0f172a", "stroke-width": isTen ? 1.5 : 1
+          }));
+          if (isTen) {
+            const t = el("text", {
+              x, y: 193, "text-anchor": "middle",
+              fill: "#0f172a", "font-size": 10.5, "font-family": "monospace", "font-weight": "700"
+            });
+            t.textContent = String(isCm() ? i / 10 : i);
+            msGroup.appendChild(t);
+          }
+        }
+        const unitTxt = el("text", { x: 738, y: 193, fill: "#334155", "font-size": 10, "font-family": "monospace" });
+        unitTxt.textContent = state.unit;
+        msGroup.appendChild(unitTxt);
+
+        const vsGroup = document.getElementById("vernierTicks");
+        vsGroup.innerHTML = "";
+        const vsdSpanPx = (state.vsdCount - 1) * state.msdMm * PX_PER_MM;
+        const vsdStepPx = vsdSpanPx / state.vsdCount;
+        const zeShiftPx = state.zeroError * lc() * PX_PER_MM;
+        for (let i = 0; i <= state.vsdCount; i++) {
+          const x = JAW_ZERO_X + i * vsdStepPx + zeShiftPx;
+          const major = (state.vsdCount === 10) ? (i % 5 === 0) : (i % 4 === 0);
+          const len = major ? 16 : 10;
+          vsGroup.appendChild(el("line", {
+            x1: x, y1: 210, x2: x, y2: 210 + len,
+            stroke: "#0f172a", "stroke-width": major ? 1.6 : 1
+          }));
+          if (major) {
+            const t = el("text", {
+              x, y: 240, "text-anchor": "middle",
+              fill: "#0f172a", "font-size": 10, "font-family": "monospace", "font-weight": "700"
+            });
+            t.textContent = String(state.vsdCount === 20 ? i / 2 : i);
+            vsGroup.appendChild(t);
+          }
+        }
+
+        document.getElementById("part-labels-static").style.display = state.showLabels ? "" : "none";
+        const movLabels = document.getElementById("part-labels-moving");
+        movLabels.innerHTML = "";
+        if (state.showLabels) {
+          const vsX = JAW_ZERO_X + shiftPx + 95;
+          movLabels.appendChild(el("line", { x1: vsX, y1: 250, x2: vsX, y2: 296, stroke: "#fbbf24", "stroke-width": 1 }));
+          const vt = el("text", { x: vsX, y: 312, "text-anchor": "middle" });
+          vt.textContent = "වර්නියර් පරිමාණය";
+          movLabels.appendChild(vt);
+
+          const drX = 760 + shiftPx;
+          movLabels.appendChild(el("line", { x1: drX, y1: 194, x2: drX + 24, y2: 194, stroke: "#fbbf24", "stroke-width": 1, "stroke-dasharray": "2,2" }));
+          const dt = el("text", { x: drX + 28, y: 198, "text-anchor": "start" });
+          dt.textContent = "ගැඹුර මනින කූර";
+          movLabels.appendChild(dt);
+        }
+
+        const callGroup = document.getElementById("part-callouts");
+        callGroup.innerHTML = "";
+        if (state.displayInfo && corr > 0) {
+          const ex1 = JAW_ZERO_X;
+          const ex2 = JAW_ZERO_X + shiftPx;
+          callGroup.appendChild(el("line", { x1: ex1, y1: 292, x2: ex2, y2: 292, stroke: "#f59e0b", "stroke-width": 1.8 }));
+          const extTxt = el("text", {
+            x: (ex1 + ex2) / 2, y: 284, "text-anchor": "middle",
+            fill: "#f59e0b", "font-size": 12.5, "font-family": "monospace", "font-weight": "700"
+          });
+          extTxt.textContent = fmt(corr);
+          callGroup.appendChild(extTxt);
+
+          const ix1 = INNER_ZERO_X;
+          const ix2 = INNER_ZERO_X + shiftPx;
+          callGroup.appendChild(el("line", { x1: ix1, y1: 112, x2: ix2, y2: 112, stroke: "#38bdf8", "stroke-width": 1.8 }));
+          const intTxt = el("text", {
+            x: (ix1 + ix2) / 2, y: 100, "text-anchor": "middle",
+            fill: "#38bdf8", "font-size": 12, "font-family": "monospace", "font-weight": "700"
+          });
+          intTxt.textContent = fmt(corr);
+          callGroup.appendChild(intTxt);
+        }
+
+        const obsTotal = Math.round(obs / lc());
+        const dispMSR = Math.floor(obsTotal / state.vsdCount);
+        const dispVSR = ((obsTotal % state.vsdCount) + state.vsdCount) % state.vsdCount;
+
+        const stepUnit = toUnit(lc());
+        posSlider.min = 0;
+        posSlider.max = toUnit(MAX_MM);
+        posSlider.step = stepUnit;
+        posSlider.value = fmtNum(corr);
+        manualInput.min = 0;
+        manualInput.max = toUnit(MAX_MM);
+        manualInput.step = stepUnit;
+
+        valPosSlider.textContent = fmt(corr);
+        hudMSD.textContent = `${toUnit(state.msdMm)} ${state.unit}`;
+        hudLC.textContent = `${toUnit(lc()).toFixed(precision())} ${state.unit}`;
+        valVsdCount.textContent = state.vsdCount;
+        valZeroError.textContent = (state.zeroError > 0 ? "+" : "") + state.zeroError;
+        outMSR.textContent = `${toUnit(dispMSR * state.msdMm)} ${state.unit}`;
+        outVSR.textContent = `${dispVSR} div`;
+        outZE.textContent = (ze > 0 ? "+" : "") + fmt(ze);
+        outObs.textContent = fmt(obs);
+        outCorr.textContent = fmt(corr);
+        formulaBox.innerHTML = `Corrected = Observed − (ZE)<br>${fmt(corr)} = ${fmt(obs)} − (${(ze > 0 ? "+" : "")}${fmtNum(ze)})`;
+      }
+
+      svg.addEventListener("pointerdown", (e) => {
+        svg.setPointerCapture(e.pointerId);
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (state.pointers.size === 2) {
+          const pts = [...state.pointers.values()];
+          state.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          state.pinchZoom = state.zoom;
+          state.dragMode = 0;
+          return;
+        }
+        state.lastX = e.clientX; state.lastY = e.clientY; state.dragAccumX = 0;
+        const target = e.target.closest("[data-part]");
+        state.dragMode = (target && target.dataset.part === "vernier-scale") ? 2 : 1;
+      });
+
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.pointers.has(e.pointerId)) return;
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (state.pointers.size === 2) {
+          const pts = [...state.pointers.values()];
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (state.pinchDist > 0) state.zoom = Math.max(0.6, Math.min(2.6, state.pinchZoom * (d / state.pinchDist)));
+          render();
+          return;
+        }
+        const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+        state.lastX = e.clientX; state.lastY = e.clientY;
+        if (state.dragMode === 1) {
+          state.panX += dx; state.panY += dy;
+          render();
+        } else if (state.dragMode === 2) {
+          state.dragAccumX += dx;
+          const s = Math.trunc(state.dragAccumX / 6);
+          if (s !== 0) {
+            state.dragAccumX -= s * 6;
+            step(s);
+          }
+        }
+      });
+
+      const endPtr = (e) => { state.pointers.delete(e.pointerId); state.dragMode = 0; state.dragAccumX = 0; };
+      svg.addEventListener("pointerup", endPtr);
+      svg.addEventListener("pointercancel", endPtr);
+
+      unitMm.onclick = () => setUnit("mm");
+      unitCm.onclick = () => setUnit("cm");
+      posSlider.oninput = (e) => setFromMm(fromUnit(parseFloat(e.target.value)));
+      btnApplyInput.onclick = () => {
+        const val = parseFloat(manualInput.value);
+        if (!Number.isNaN(val)) setFromMm(fromUnit(val));
+      };
+      manualInput.onkeydown = (e) => { if (e.key === "Enter") btnApplyInput.click(); };
+      toggleLabels.onchange = (e) => { state.showLabels = e.target.checked; render(); };
+      displayInfo.onchange = (e) => { state.displayInfo = e.target.checked; render(); };
+      vsdCount.oninput = (e) => {
+        state.vsdCount = parseInt(e.target.value, 10);
+        state.vsr = Math.min(state.vsr, state.vsdCount - 1);
+        zeroError.min = -(state.vsdCount - 1);
+        zeroError.max = state.vsdCount - 1;
+        state.zeroError = Math.max(parseInt(zeroError.min, 10), Math.min(parseInt(zeroError.max, 10), state.zeroError));
+        zeroError.value = state.zeroError;
+        render();
+      };
+      zeroError.oninput = (e) => { state.zeroError = parseInt(e.target.value, 10); render(); };
+      btnStepBack.onclick = () => step(-1);
+      btnStepFwd.onclick = () => step(1);
+      btnReset.onclick = () => { state.msr = 0; state.vsr = 0; render(); };
+      btnZoomIn.onclick = () => { state.zoom = Math.min(2.6, state.zoom + 0.15); render(); };
+      btnZoomOut.onclick = () => { state.zoom = Math.max(0.6, state.zoom - 0.15); render(); };
+      btnResetView.onclick = () => { state.zoom = 1; state.panX = 0; state.panY = 0; render(); };
+
+      render();
+    })();
+  </script>
+</body>
+</html>

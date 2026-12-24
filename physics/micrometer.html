@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>මයික්‍රොමීටර ඉස්කුරුප්පු මානය (A/L Physics - SVG)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%; max-width: 100vw;
+      background: var(--bg); color: var(--text); font-family: var(--font);
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      height: 100dvh; width: 100%; max-width: 100vw;
+      overflow: hidden;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
+      z-index: 20; min-width: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .brand h1 {
+      margin: 0; font-size: 0.92rem; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 0.8rem;
+      font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      min-width: 0;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .stage-wrap {
+      position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.14) 1px, transparent 0) 0 0 / 24px 24px,
+        #0b1220;
+    }
+
+    svg#scene {
+      width: 100%; height: 100%; display: block; max-width: 100%;
+      touch-action: none; user-select: none; cursor: grab;
+    }
+    svg#scene:active { cursor: grabbing; }
+
+    .hud {
+      position: absolute; left: 8px; bottom: 8px; right: 120px;
+      display: flex; flex-wrap: wrap; gap: 6px;
+      pointer-events: none; z-index: 10;
+    }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 9px; font-size: 0.7rem; color: var(--muted);
+      font-family: var(--mono); white-space: nowrap;
+    }
+    .hud-pill strong { color: var(--accent); }
+
+    .stage-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; z-index: 10; }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.92); color: var(--text); font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; display: grid; place-items: center;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .panel {
+      background: var(--surface); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+      padding: 12px; gap: 10px; min-width: 0; min-height: 0;
+    }
+
+    .card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    }
+
+    .control { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .control-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.78rem; }
+    .control-row label { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .control-row .val { font-family: var(--mono); font-weight: 600; flex-shrink: 0; }
+    input[type="range"] { width: 100%; max-width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .input-group { display: flex; gap: 6px; min-width: 0; }
+    .input-group input[type="number"] {
+      flex: 1 1 auto; min-width: 0; width: 100%;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 6px 8px; font-family: var(--mono); font-size: 0.82rem;
+    }
+    .input-group input[type="number"]:focus { outline: none; border-color: var(--accent); }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; cursor: pointer; }
+    .toggle-row span { min-width: 0; }
+    .toggle-row input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); }
+
+    .readout-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+    .metric .label { font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .metric .value { font-family: var(--mono); font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .metric.highlight { grid-column: 1 / -1; border-color: rgba(245, 158, 11, 0.55); }
+    .metric.highlight .value { color: var(--accent); font-size: 0.98rem; }
+
+    .formula {
+      font-family: var(--mono); font-size: 0.7rem; color: #cbd5e1;
+      background: var(--surface); border: 1px dashed var(--border);
+      padding: 6px 8px; border-radius: 8px; line-height: 1.38;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(180px, 40dvh) minmax(0, 1fr);
+      }
+
+      .panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        border-radius: 14px 14px 0 0;
+        padding: 8px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      header { padding: 7px 8px; gap: 6px; }
+      .brand h1 { font-size: 0.8rem; }
+      .btn { padding: 5px 8px; font-size: 0.74rem; }
+      .hud { right: 8px; bottom: 48px; }
+      .stage-tools { right: 8px; bottom: 8px; }
+      .readout-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>මයික්‍රොමීටර මානය</h1>
+      </div>
+      <button class="btn" id="btnCloseJaws" type="button">Reset / 0</button>
+    </header>
+
+    <div class="stage-wrap">
+      <svg id="scene" viewBox="0 0 980 430" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Micrometer Screw Gauge">
+        <defs>
+          <linearGradient id="metalH" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#475569" />
+            <stop offset="32%" stop-color="#f8fafc" />
+            <stop offset="68%" stop-color="#cbd5e1" />
+            <stop offset="100%" stop-color="#334155" />
+          </linearGradient>
+          <linearGradient id="sleeveGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#94a3b8" />
+            <stop offset="28%" stop-color="#f8fafc" />
+            <stop offset="72%" stop-color="#e2e8f0" />
+            <stop offset="100%" stop-color="#64748b" />
+          </linearGradient>
+          <linearGradient id="frameGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#334155" />
+            <stop offset="55%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+        </defs>
+
+        <g id="layer-viewport">
+          <g id="part-spindle" data-part="spindle">
+            <rect id="spindleRect" x="205" y="165" width="200" height="26" fill="url(#metalH)" stroke="#1e293b" stroke-width="1.2" />
+          </g>
+
+          <g id="part-frame" data-part="c-frame">
+            <path d="M155,145 L188,145 L188,215 C188,285 225,320 295,320 C360,320 385,270 385,218 L385,145 L405,145 L405,225 C405,312 365,360 295,360 C212,360 155,312 155,225 Z"
+                  fill="url(#frameGrad)" stroke="#64748b" stroke-width="2" />
+            <text id="frameRangeText" x="295" y="338" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">0–15 mm</text>
+            <text id="frameLcText" x="295" y="352" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">LC 0.01 mm</text>
+          </g>
+
+          <g id="part-anvil" data-part="anvil">
+            <rect x="188" y="165" width="17" height="26" fill="url(#metalH)" stroke="#0f172a" stroke-width="1.2" />
+          </g>
+
+          <g id="part-sleeve" data-part="sleeve-main-scale">
+            <rect id="sleeveRect" x="405" y="150" width="220" height="56" fill="url(#sleeveGrad)" stroke="#334155" stroke-width="1.4" />
+            <line id="sleeveDatum" x1="405" y1="178" x2="625" y2="178" stroke="#0f172a" stroke-width="1.5" />
+            <g id="mainScaleTicks"></g>
+          </g>
+
+          <g id="part-thimble" data-part="thimble" style="cursor:ns-resize;">
+            <polygon id="thimbleCone" points="405,150 443,132 443,224 405,206" fill="url(#metalH)" stroke="#1e293b" stroke-width="1.3" />
+            <rect id="thimbleDrum" x="443" y="132" width="190" height="92" fill="url(#metalH)" stroke="#1e293b" stroke-width="1.3" />
+            <g id="thimbleTicks"></g>
+            <g id="part-ratchet" data-part="ratchet-knob">
+              <rect id="ratchetRect" x="633" y="152" width="54" height="52" rx="8" fill="url(#metalH)" stroke="#0f172a" stroke-width="1.3" />
+            </g>
+          </g>
+
+          <g id="part-labels-static" data-part="labels-static" font-size="12" font-weight="600" fill="#e2e8f0">
+            <line x1="171" y1="360" x2="171" y2="388" stroke="#94a3b8" stroke-width="1" />
+            <text x="171" y="403" text-anchor="middle">C-රාමුව</text>
+
+            <line x1="196" y1="165" x2="196" y2="78" stroke="#94a3b8" stroke-width="1" />
+            <text x="196" y="72" text-anchor="middle">ඇන්විලය</text>
+
+            <line x1="485" y1="206" x2="485" y2="275" stroke="#94a3b8" stroke-width="1" />
+            <text x="485" y="290" text-anchor="middle">අත්වැසුම (Sleeve)</text>
+          </g>
+
+          <g id="part-labels-moving" data-part="labels-moving" font-size="12" font-weight="600" fill="#fbbf24"></g>
+          <g id="part-callouts" data-part="reading-callouts"></g>
+        </g>
+      </svg>
+
+      <div class="hud">
+        <div class="hud-pill">Pitch: <strong id="hudPitch">0.50 mm</strong></div>
+        <div class="hud-pill">LC: <strong id="hudLC">0.01 mm</strong></div>
+      </div>
+
+      <div class="stage-tools">
+        <button class="icon-btn" id="btnZoomOut" type="button" aria-label="Zoom out">−</button>
+        <button class="icon-btn" id="btnZoomIn" type="button" aria-label="Zoom in">+</button>
+        <button class="icon-btn" id="btnResetView" type="button" aria-label="Reset view">⌖</button>
+      </div>
+    </div>
+
+    <aside class="panel" id="panel">
+      <div class="card">
+        <div class="control">
+          <div class="control-row">
+            <label for="posSlider">මිනුම (Slider)</label>
+            <span class="val" id="valPosSlider">0.00 mm</span>
+          </div>
+          <input id="posSlider" type="range" min="0" max="15" step="0.01" value="0" />
+        </div>
+
+        <div class="control">
+          <div class="control-row"><label for="manualInput">මිනුම (mm)</label></div>
+          <div class="input-group">
+            <input id="manualInput" type="number" step="0.01" min="0" max="15" placeholder="4.36" />
+            <button class="btn btn-primary" id="btnApplyInput" type="button">පෙන්වන්න</button>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>කොටස්වල නම්</span>
+          <input id="toggleLabels" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>පාඨාංකය රූපයේ</span>
+          <input id="displayInfo" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="control">
+          <div class="control-row"><label for="msdValue">Pitch (1 MSD)</label><span class="val" id="valMsdValue">0.50 mm</span></div>
+          <input id="msdValue" type="range" min="0.5" max="1" step="0.5" value="0.5" />
+        </div>
+        <div class="control">
+          <div class="control-row"><label for="msdCount">MSD ගණන</label><span class="val" id="valMsdCount">30</span></div>
+          <input id="msdCount" type="range" min="10" max="50" step="10" value="30" />
+        </div>
+        <div class="control">
+          <div class="control-row"><label for="csdCount">CSD ගණන</label><span class="val" id="valCsdCount">50</span></div>
+          <input id="csdCount" type="range" min="25" max="100" step="25" value="50" />
+        </div>
+        <div class="control">
+          <div class="control-row"><label for="zeroError">ශුන්‍ය දෝෂය</label><span class="val" id="valZeroError">0</span></div>
+          <input id="zeroError" type="range" min="-20" max="20" step="1" value="0" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="readout-grid">
+          <div class="metric"><div class="label">MSR</div><div class="value" id="outMSR">0.00 mm</div></div>
+          <div class="metric"><div class="label">CSR</div><div class="value" id="outCSR">0 div</div></div>
+          <div class="metric"><div class="label">Zero Error</div><div class="value" id="outZE">0.00 mm</div></div>
+          <div class="metric"><div class="label">Observed</div><div class="value" id="outObs">0.00 mm</div></div>
+          <div class="metric highlight"><div class="label">Corrected</div><div class="value" id="outCorr">0.00 mm</div></div>
+        </div>
+        <div class="formula" id="formulaBox">Corrected = Observed − (ZE)</div>
+        <div class="btn-row">
+          <button class="btn" id="btnStepBack" type="button">−1 Div</button>
+          <button class="btn" id="btnStepFwd" type="button">+1 Div</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("scene");
+      const viewport = document.getElementById("layer-viewport");
+      const ANVIL_X = 205, SPINDLE_Y = 178, FRAME_RIGHT_X = 405, SLEEVE_X = FRAME_RIGHT_X, MAIN_SCALE_LEN = 200;
+      const CONE_W = 38, DRUM_W = 190;
+
+      const state = {
+        msdValue: 0.5,
+        mainScaleDivisions: 30,
+        circularScaleDivisions: 50,
+        zeroError: 0,
+        msr: 0,
+        csr: 0,
+        showLabels: true,
+        displayInfo: true,
+        zoom: 1, panX: 0, panY: 0,
+        dragMode: 0, lastX: 0, lastY: 0, dragAccumY: 0,
+        pointers: new Map(), pinchDist: 0, pinchZoom: 1
+      };
+
+      const el = (tag, attrs = {}) => {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        return node;
+      };
+
+      const mod = (a, n) => ((a % n) + n) % n;
+      const maxReading = () => state.mainScaleDivisions * state.msdValue;
+      const msdPx = () => MAIN_SCALE_LEN / state.mainScaleDivisions;
+      const precision = () => (state.circularScaleDivisions % 3 === 0 || state.circularScaleDivisions % 7 === 0) ? 3 : 2;
+      const lc = () => state.msdValue / state.circularScaleDivisions;
+      const zeVal = () => (state.zeroError / state.circularScaleDivisions) * state.msdValue;
+      const corrVal = () => (state.msr + state.csr / state.circularScaleDivisions) * state.msdValue;
+      const obsVal = () => corrVal() + zeVal();
+      const dispMSR = () => Math.floor((state.msr * state.circularScaleDivisions + state.csr + state.zeroError) / state.circularScaleDivisions);
+      const dispCSR = () => mod(state.csr + state.zeroError, state.circularScaleDivisions);
+      const shiftPx = () => (state.msr + state.csr / state.circularScaleDivisions) * msdPx();
+      const fmt = (v) => v.toFixed(precision()) + " mm";
+
+      function setReadingFromMm(mm) {
+        const clamped = Math.max(0, Math.min(maxReading(), mm));
+        const totalDivs = Math.round((clamped / state.msdValue) * state.circularScaleDivisions);
+        state.msr = Math.floor(totalDivs / state.circularScaleDivisions);
+        state.csr = totalDivs % state.circularScaleDivisions;
+        render();
+      }
+
+      function rotateVernier(div) {
+        state.csr += div;
+        while (state.csr < 0) { state.csr += state.circularScaleDivisions; state.msr -= 1; }
+        while (state.csr >= state.circularScaleDivisions) { state.csr -= state.circularScaleDivisions; state.msr += 1; }
+        if (corrVal() <= 0) { state.msr = 0; state.csr = 0; }
+        if (corrVal() >= maxReading()) { state.msr = state.mainScaleDivisions; state.csr = 0; }
+        render();
+      }
+
+      function render() {
+        viewport.setAttribute("transform", `translate(${state.panX}, ${state.panY}) scale(${state.zoom})`);
+
+        const s = shiftPx();
+        const tx = SLEEVE_X + s;
+
+        const spindle = document.getElementById("spindleRect");
+        spindle.setAttribute("x", ANVIL_X + s);
+        spindle.setAttribute("width", Math.max(12, SLEEVE_X - ANVIL_X + 20));
+
+        document.getElementById("thimbleCone").setAttribute("points", `${tx},150 ${tx + CONE_W},132 ${tx + CONE_W},224 ${tx},206`);
+        document.getElementById("thimbleDrum").setAttribute("x", tx + CONE_W);
+        document.getElementById("ratchetRect").setAttribute("x", tx + CONE_W + DRUM_W);
+
+        const msGroup = document.getElementById("mainScaleTicks");
+        msGroup.innerHTML = "";
+        const zePx = -msdPx() * (state.zeroError / state.circularScaleDivisions);
+        const drawLower = state.mainScaleDivisions > 20;
+        for (let i = 0; i <= state.mainScaleDivisions; i++) {
+          const x = SLEEVE_X + zePx + i * msdPx();
+          if (x < SLEEVE_X || x > SLEEVE_X + MAIN_SCALE_LEN + 18) continue;
+          let len = (i % 5 === 0) ? 16 : 9;
+          if (drawLower && i % 2 === 1) len = -9;
+          msGroup.appendChild(el("line", { x1: x, y1: SPINDLE_Y, x2: x, y2: SPINDLE_Y - len, stroke: "#0f172a", "stroke-width": 1.25 }));
+          if (i % 10 === 0) {
+            const t = el("text", { x, y: SPINDLE_Y - len - 3, "text-anchor": "middle", fill: "#0f172a", "font-size": 10.5, "font-family": "monospace", "font-weight": "600" });
+            t.textContent = String(i * state.msdValue);
+            msGroup.appendChild(t);
+          }
+        }
+
+        const tsGroup = document.getElementById("thimbleTicks");
+        tsGroup.innerHTML = "";
+        const N = Math.floor(state.circularScaleDivisions / 4);
+        const dth = (Math.PI / 2) / Math.max(N, 1);
+        const csrZE = dispCSR();
+        for (let i = 0; i < N; i++) {
+          const sinTh = Math.sin(i * dth);
+          const alpha = sinTh > 0.72 ? Math.max(0.12, 1 - 2.8 * (sinTh - 0.72)) : 1;
+          const dy = 43 * sinTh;
+          const addHalf = (sign) => {
+            const divPos = mod(csrZE + sign * i, state.circularScaleDivisions);
+            const major = divPos % 5 === 0;
+            const y1 = SPINDLE_Y + sign * dy * 0.65;
+            const y2 = SPINDLE_Y + sign * dy;
+            tsGroup.appendChild(el("line", {
+              x1: tx + 1, y1, x2: tx + (major ? 22 : 13), y2,
+              stroke: "#0f172a", "stroke-width": major ? 1.5 : 1, opacity: alpha
+            }));
+            if (major && i < N - 1) {
+              const t = el("text", { x: tx + 25, y: y2 + 3, fill: "#0f172a", "font-size": 9.5, "font-family": "monospace", "font-weight": "600", opacity: alpha });
+              t.textContent = String(divPos);
+              tsGroup.appendChild(t);
+            }
+          };
+          addHalf(-1);
+          if (i > 0) addHalf(1);
+        }
+
+        document.getElementById("part-labels-static").style.display = state.showLabels ? "" : "none";
+        const movLabels = document.getElementById("part-labels-moving");
+        movLabels.innerHTML = "";
+        if (state.showLabels) {
+          const spX = ANVIL_X + s / 2;
+          movLabels.appendChild(el("line", { x1: spX, y1: 165, x2: spX, y2: 118, stroke: "#fbbf24", "stroke-width": 1, "stroke-dasharray": "2,2" }));
+          const spTxt = el("text", { x: spX, y: 112, "text-anchor": "middle" });
+          spTxt.textContent = "ස්පින්ඩලය";
+          movLabels.appendChild(spTxt);
+
+          const thX = tx + CONE_W + DRUM_W / 2;
+          movLabels.appendChild(el("line", { x1: thX, y1: 132, x2: thX, y2: 88, stroke: "#fbbf24", "stroke-width": 1 }));
+          const thTxt = el("text", { x: thX, y: 82, "text-anchor": "middle" });
+          thTxt.textContent = "තිම්බලය (CSD)";
+          movLabels.appendChild(thTxt);
+
+          const rtX = tx + CONE_W + DRUM_W + 27;
+          movLabels.appendChild(el("line", { x1: rtX, y1: 204, x2: rtX, y2: 256, stroke: "#fbbf24", "stroke-width": 1 }));
+          const rtTxt = el("text", { x: rtX, y: 271, "text-anchor": "middle" });
+          rtTxt.textContent = "රැචට්";
+          movLabels.appendChild(rtTxt);
+        }
+
+        const callGroup = document.getElementById("part-callouts");
+        callGroup.innerHTML = "";
+        if (state.displayInfo) {
+          const t = el("text", { x: ANVIL_X + s / 2, y: 42, "text-anchor": "middle", fill: "#f59e0b", "font-size": 13, "font-family": "monospace", "font-weight": "700" });
+          t.textContent = fmt(corrVal());
+          callGroup.appendChild(t);
+        }
+
+        const ze = zeVal(), obs = obsVal(), corr = corrVal(), maxR = maxReading();
+        const slider = document.getElementById("posSlider");
+        slider.max = maxR;
+        slider.value = corr.toFixed(2);
+        document.getElementById("manualInput").max = maxR;
+        document.getElementById("valPosSlider").textContent = fmt(corr);
+
+        document.getElementById("frameRangeText").textContent = `0–${maxR} mm`;
+        document.getElementById("frameLcText").textContent = `LC ${lc().toFixed(precision())} mm`;
+        document.getElementById("hudPitch").textContent = state.msdValue.toFixed(2) + " mm";
+        document.getElementById("hudLC").textContent = lc().toFixed(precision()) + " mm";
+        document.getElementById("valMsdValue").textContent = state.msdValue.toFixed(2) + " mm";
+        document.getElementById("valMsdCount").textContent = state.mainScaleDivisions;
+        document.getElementById("valCsdCount").textContent = state.circularScaleDivisions;
+        document.getElementById("valZeroError").textContent = (state.zeroError > 0 ? "+" : "") + state.zeroError;
+        document.getElementById("outMSR").textContent = fmt(dispMSR() * state.msdValue);
+        document.getElementById("outCSR").textContent = dispCSR() + " div";
+        document.getElementById("outZE").textContent = (ze > 0 ? "+" : "") + fmt(ze);
+        document.getElementById("outObs").textContent = fmt(obs);
+        document.getElementById("outCorr").textContent = fmt(corr);
+
+        document.getElementById("formulaBox").innerHTML =
+          `Corrected = Observed − (ZE)<br>` +
+          `${fmt(corr)} = ${fmt(obs)} − (${(ze > 0 ? "+" : "")}${ze.toFixed(precision())})`;
+      }
+
+      svg.addEventListener("pointerdown", (e) => {
+        svg.setPointerCapture(e.pointerId);
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (state.pointers.size === 2) {
+          const pts = [...state.pointers.values()];
+          state.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          state.pinchZoom = state.zoom;
+          state.dragMode = 0;
+          return;
+        }
+        state.lastX = e.clientX; state.lastY = e.clientY; state.dragAccumY = 0;
+        const target = e.target.closest("[data-part]");
+        const part = target ? target.dataset.part : "";
+        state.dragMode = (part === "thimble" || part === "ratchet-knob") ? 2 : 1;
+      });
+
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.pointers.has(e.pointerId)) return;
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (state.pointers.size === 2) {
+          const pts = [...state.pointers.values()];
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (state.pinchDist > 0) state.zoom = Math.max(0.6, Math.min(2.6, state.pinchZoom * (d / state.pinchDist)));
+          render();
+          return;
+        }
+        const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+        state.lastX = e.clientX; state.lastY = e.clientY;
+        if (state.dragMode === 1) {
+          state.panX += dx; state.panY += dy;
+          render();
+        } else if (state.dragMode === 2) {
+          state.dragAccumY += dy;
+          const step = Math.trunc(state.dragAccumY / 10);
+          if (step !== 0) {
+            state.dragAccumY -= step * 10;
+            rotateVernier(step);
+          }
+        }
+      });
+
+      const endPtr = (e) => { state.pointers.delete(e.pointerId); state.dragMode = 0; state.dragAccumY = 0; };
+      svg.addEventListener("pointerup", endPtr);
+      svg.addEventListener("pointercancel", endPtr);
+
+      posSlider.oninput = (e) => setReadingFromMm(parseFloat(e.target.value));
+      btnApplyInput.onclick = () => {
+        const val = parseFloat(manualInput.value);
+        if (!Number.isNaN(val)) setReadingFromMm(val);
+      };
+      manualInput.onkeydown = (e) => { if (e.key === "Enter") btnApplyInput.click(); };
+
+      toggleLabels.onchange = (e) => { state.showLabels = e.target.checked; render(); };
+      displayInfo.onchange = (e) => { state.displayInfo = e.target.checked; render(); };
+      msdValue.oninput = (e) => { state.msdValue = parseFloat(e.target.value); render(); };
+      msdCount.oninput = (e) => { state.mainScaleDivisions = parseInt(e.target.value, 10); render(); };
+      csdCount.oninput = (e) => {
+        state.circularScaleDivisions = parseInt(e.target.value, 10);
+        state.csr = mod(state.csr, state.circularScaleDivisions);
+        zeroError.min = -(state.circularScaleDivisions - 1);
+        zeroError.max = state.circularScaleDivisions - 1;
+        render();
+      };
+      zeroError.oninput = (e) => { state.zeroError = parseInt(e.target.value, 10); render(); };
+      btnStepBack.onclick = () => rotateVernier(-1);
+      btnStepFwd.onclick = () => rotateVernier(1);
+      btnCloseJaws.onclick = () => { state.msr = 0; state.csr = 0; render(); };
+      btnZoomIn.onclick = () => { state.zoom = Math.min(2.6, state.zoom + 0.15); render(); };
+      btnZoomOut.onclick = () => { state.zoom = Math.max(0.6, state.zoom - 0.15); render(); };
+      btnResetView.onclick = () => { state.zoom = 1; state.panX = 0; state.panY = 0; render(); };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
